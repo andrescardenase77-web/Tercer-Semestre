@@ -1,0 +1,2074 @@
+---
+title: "Portafolio de trabajos Parcial 1 - Estadística A0501"
+author: "Cárdenas Erazo Andrés Sebastián"
+date: "2025-05-30"
+output: html_document
+editor_options: 
+  chunk_output_type: inline
+---
+
+```{css style settings, echo = FALSE}
+blockquote {
+    padding: 10px 20px;
+    margin: 0 0 20px;
+    font-size: 14px;
+    border-left: 5px solid #eee;
+}
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Temario de Clases
+
+
+## Introducción a la estadística
+> **Población**: Conjunto completo de individuos u objetos de estudio  
+> **Muestra**: Subconjunto representativo de la población  
+> **Parámetro**: Medida descriptiva poblacional (ej. μ)  
+> **Estadístico**: Medida descriptiva muestral (ej. $\bar{x}$)
+
+### Ejemplo: Identificación de conceptos
+En un estudio sobre edad de estudiantes universitarios:
+- Población: Todos los estudiantes de la universidad
+- Muestra: 5 estudiantes con edades: 20, 22, 19, 21, 23 años
+- Parámetro: Edad promedio poblacional (μ)
+- Estadístico: Edad promedio muestral ($\bar{x}$)
+
+**Solución manual:**  
+$$\bar{x} = \frac{20 + 22 + 19 + 21 + 23}{5} = 21\ años$$
+
+**Solución en R:**
+```{r}
+edades <- c(20, 22, 19, 21, 23)
+mean(edades)
+```
+
+## Medidas de Tendencia Central
+### Promedio muestral
+$$\bar{X} = \frac{\sum_{i=1}^{n}x_i}{n}$$
+
+### Mediana
+Valor central en datos ordenados:  
+- $n$ impar: $x_{\left(\frac{n+1}{2}\right)}$  
+- $n$ par: $\frac{x_{\left(\frac{n}{2}\right)} + x_{\left(\frac{n}{2}+1\right)}}{2}$
+
+### Moda
+Valor(es) con mayor frecuencia
+
+#### Ejemplo: Cálculo de medidas
+Datos: 8, 10, 7, 8, 12, 10, 8
+
+**Solución manual:**  
+1. Promedio: $\bar{x} = \frac{8+10+7+8+12+10+8}{7} = 9$  
+2. Mediana: Ordenados: 7, 8, 8, 8, 10, 10, 12 → Valor central: 8  
+3. Moda: 8 (frecuencia 3)
+
+**Solución en R:**
+```{r}
+valores <- c(8, 10, 7, 8, 12, 10, 8)
+mean(valores)
+median(valores)
+library(modeest)
+mlv(valores, method = "mfv")
+```
+
+## Medidas de dispersión
+### Rango
+$$ Rango = \max(x_i) - \min(x_i) $$
+
+### Varianza muestral
+$$ s^2 = \frac{\sum_{i=1}^n (x_i - \bar{x})^2}{n-1} $$
+
+### Desviación estándar
+$$ s = \sqrt{s^2} $$
+
+#### Ejemplo: Cálculo de dispersión
+Datos: 5, 7, 8, 10, 15
+
+**Solución manual:**  
+1. $\bar{x} = 9$  
+2. $s^2 = \frac{(5-9)^2 + (7-9)^2 + (8-9)^2 + (10-9)^2 + (15-9)^2}{4} = 13$  
+3. $s = \sqrt{13} \approx 3.61$  
+4. Rango = 15 - 5 = 10
+
+**Solución en R:**
+```{r}
+datos_disp <- c(5, 7, 8, 10, 15)
+var(datos_disp)
+sd(datos_disp)
+max(datos_disp) - min(datos_disp)
+```
+
+## Medidas de posición
+### Cuartiles
+Dividen datos ordenados en 4 partes iguales:  
+- $Q_1$: Percentil 25  
+- $Q_2$: Percentil 50 (Mediana)  
+- $Q_3$: Percentil 75  
+
+### Percentiles
+Valor bajo el cual cae un porcentaje de observaciones
+
+#### Ejemplo: Cálculo de cuartiles
+Datos: 12, 15, 18, 20, 22, 25, 28, 30, 32, 35
+
+**Solución manual:**  
+1. $n=10$  
+2. $Q_1$: Posición 0.25 × 11 = 2.75 → 15 + 0.75×(18-15) = 17.25  
+3. $Q_2$: (22+25)/2 = 23.5  
+4. $Q_3$: Posición 0.75 × 11 = 8.25 → 30 + 0.25×(32-30) = 30.5  
+
+**Solución en R:**
+```{r}
+numeros <- c(12, 15, 18, 20, 22, 25, 28, 30, 32, 35)
+quantile(numeros, probs = c(0.25, 0.5, 0.75))
+```
+
+## Gráficos descriptivos
+### Histograma
+Distribución de frecuencias con barras contiguas
+
+### Diagrama de caja (Boxplot)
+Resume: mínimo, Q1, mediana, Q3, máximo
+
+### Ojiva
+Distribución acumulada de frecuencias
+
+#### Ejemplo: Construcción de gráficos
+Datos: 10, 12, 12, 15, 16, 18, 20, 22, 24, 25
+
+**Solución en R:**
+```{r, fig.width=10, fig.height=8}
+datos_graficos <- c(10, 12, 12, 15, 16, 18, 20, 22, 24, 25)
+hist(datos_graficos, main = "Histograma", col = "lightblue")
+boxplot(datos_graficos, horizontal = TRUE, main = "Diagrama de caja", col = "lightgreen")
+plot(ecdf(datos_graficos), main = "Ojiva de frecuencias", col = "red", xlab = "Datos", ylab = "Frecuencia acumulada")
+```
+
+## Conceptos básicos de probabilidad
+### Definición clásica
+$$ P(A) = \frac{n_A}{n} $$
+$n_A$ = casos favorables, $n$ = casos posibles
+
+#### Ejemplo: Lanzamiento de dado
+Calcular P(número par) en dado justo
+
+**Solución manual:**  
+Espacio muestral: {1,2,3,4,5,6}  
+Casos favorables: {2,4,6} → $P(par) = 3/6 = 0.5$
+
+**Solución en R:**
+```{r}
+dado <- 1:6
+sum(dado %% 2 == 0)/length(dado)
+```
+
+## Eventos
+Resultado o conjunto de resultados de un experimento
+
+### Operaciones entre eventos
+- **Unión** ($A \cup B$): A o B o ambos  
+- **Intersección** ($A \cap B$): A y B simultáneamente  
+
+#### Ejemplo: Operaciones con eventos
+Experimento: Lanzar dado  
+A = {número par} = {2,4,6}  
+B = {mayor que 3} = {4,5,6}  
+
+**Solución manual:**  
+$A \cup B = \{2,4,5,6\}$  
+$A \cap B = \{4,6\}$  
+
+**Solución en R:**
+```{r}
+A <- c(2,4,6)
+B <- c(4,5,6)
+union(A,B)
+intersect(A,B)
+```
+
+## Probabilidades de eventos
+### Axiomas
+1. $0 \leq P(A) \leq 1$  
+2. $P(\Omega) = 1$  
+3. Si $A_1, A_2,\ldots$ mutuamente excluyentes: $P\left(\bigcup A_i\right) = \sum P(A_i)$
+
+#### Ejemplo: Probabilidad de unión
+$P(A) = 0.4$, $P(B) = 0.3$, $P(A \cap B) = 0.1$  
+Calcular $P(A \cup B)$
+
+**Solución manual:**  
+$P(A \cup B) = P(A) + P(B) - P(A \cap B) = 0.4 + 0.3 - 0.1 = 0.6$
+
+**Solución en R:**
+```{r}
+PA <- 0.4
+PB <- 0.3
+PAnB <- 0.1
+PA + PB - PAnB
+```
+
+## Probabilidad condicional
+$$ P(A|B) = \frac{P(A \cap B)}{P(B)} $$
+
+#### Ejemplo: Cálculo de probabilidad condicional
+En un grupo:  
+- 60% mujeres, 40% hombres  
+- 30% mujeres estudian ingeniería  
+- Calcular P(Estudia ingeniería | Mujer)
+
+**Solución manual:**  
+$P(Ing|M) = \frac{P(Ing \cap M)}{P(M)} = \frac{0.30}{0.60} = 0.5$
+
+**Solución en R:**
+```{r}
+P_Ing_M <- 0.30
+P_M <- 0.60
+P_Ing_M / P_M
+```
+
+## Tasas de probabilidad
+Razón entre probabilidad de evento y probabilidad de complemento
+
+$$ Tasa = \frac{P(A)}{P(A^c)} = \frac{P(A)}{1 - P(A)} $$
+
+#### Ejemplo: Cálculo de tasas
+Si P(lluvia) = 0.25, calcular tasa a favor de lluvia
+
+**Solución manual:**  
+$Tasa = \frac{0.25}{1 - 0.25} = \frac{0.25}{0.75} = \frac{1}{3}$
+
+**Solución en R:**
+```{r}
+P_A <- 0.25
+P_A / (1 - P_A)
+```
+
+## Árbol de probabilidad
+Diagrama que representa probabilidades condicionales
+
+#### Ejemplo: Construcción de árbol
+Problema:  
+- 2% productos defectuosos  
+- Si defectuoso, P(inspección detecte) = 0.95  
+- Si no defectuoso, P(inspección detecte) = 0.01  
+
+**Solución en R:**
+```{r, echo=FALSE}
+library(DiagrammeR)
+grViz("
+digraph {
+  node [shape = circle]
+  edge [arrowhead = none]
+  
+  A [label = 'Defectuoso?']
+  B [label = 'Detectado?']
+  
+  A -> A0 [label = 'Sí (2%)']
+  A -> A1 [label = 'No (98%)']
+  
+  A0 -> B00 [label = 'Sí (95%)']
+  A0 -> B01 [label = 'No (5%)']
+  
+  A1 -> B10 [label = 'Sí (1%)']
+  A1 -> B11 [label = 'No (99%)']
+}")
+```
+
+## Probabilidad total
+$$ P(B) = \sum P(B|A_i)P(A_i) $$
+
+#### Ejemplo: Cálculo probabilidad total
+Usando datos del árbol anterior:  
+Calcular P(detección)
+
+**Solución manual:**  
+$P(D) = P(D|Def)P(Def) + P(D|NoDef)P(NoDef)$  
+$= (0.95)(0.02) + (0.01)(0.98) = 0.0288$
+
+**Solución en R:**
+```{r}
+P_D_def <- 0.95
+P_def <- 0.02
+P_D_nodef <- 0.01
+P_nodef <- 0.98
+
+P_D <- P_D_def * P_def + P_D_nodef * P_nodef
+P_D
+```
+
+## Regla de Bayes
+$$ P(A|B) = \frac{P(B|A)P(A)}{P(B)} $$
+
+#### Ejemplo: Aplicación de Bayes
+Usando datos anteriores:  
+Calcular P(defectuoso | detectado)
+
+**Solución manual:**  
+$P(Def|D) = \frac{P(D|Def)P(Def)}{P(D)} = \frac{0.95 \times 0.02}{0.0288} \approx 0.6597$
+
+**Solución en R:**
+```{r}
+(P_D_def * P_def) / P_D
+```
+
+## Variables aleatorias discretas
+Función que asigna valores numéricos a resultados experimentales
+
+#### Ejemplo: Variable aleatoria
+Experimento: Lanzar 2 monedas  
+X = Número de caras  
+Posibles valores: 0, 1, 2
+
+**Solución en R:**
+```{r}
+resultados <- c("CC", "CS", "SC", "SS")
+X <- c(2, 1, 1, 0)  # Número de caras para cada resultado
+data.frame(Resultado = resultados, X = X)
+```
+
+## Función de distribución de probabilidad
+Asigna probabilidades a valores de v.a. discreta
+
+$$ p(x) = P(X = x) $$
+
+#### Ejemplo: Construcción de fdp
+Para X = número de caras en 2 lanzamientos:
+
+**Solución manual:**  
+$p(0) = P(SS) = 0.25$  
+$p(1) = P(CS \cup SC) = 0.5$  
+$p(2) = P(CC) = 0.25$
+
+**Solución en R:**
+```{r}
+x <- 0:2
+px <- c(0.25, 0.5, 0.25)
+distribucion <- data.frame(X = x, p_X = px)
+distribucion
+```
+
+## Función de probabilidad acumulada
+$$ F(x) = P(X \leq x) = \sum_{k \leq x} p(k) $$
+
+#### Ejemplo: Cálculo de función acumulada
+Usando distribución anterior:
+
+**Solución manual:**  
+$F(0) = 0.25$  
+$F(1) = 0.25 + 0.5 = 0.75$  
+$F(2) = 0.25 + 0.5 + 0.25 = 1$
+
+**Solución en R:**
+```{r}
+F_x <- cumsum(px)
+data.frame(X = x, F_X = F_x)
+```
+
+## Esperanza de una v.a. discreta
+$$ E(X) = \sum x \cdot p(x) $$
+
+#### Ejemplo: Cálculo de esperanza
+Para X = número de caras:
+
+**Solución manual:**  
+$E(X) = (0)(0.25) + (1)(0.5) + (2)(0.25) = 1$
+
+**Solución en R:**
+```{r}
+sum(x * px)
+```
+
+## Varianza de una v.a. discreta
+$$ Var(X) = E(X^2) - [E(X)]^2 $$
+
+#### Ejemplo: Cálculo de varianza
+Usando distribución anterior:
+
+**Solución manual:**  
+$E(X^2) = (0)^2(0.25) + (1)^2(0.5) + (2)^2(0.25) = 1.5$  
+$Var(X) = 1.5 - (1)^2 = 0.5$
+
+**Solución en R:**
+```{r}
+EX2 <- sum(x^2 * px)
+VarX <- EX2 - (sum(x * px))^2
+VarX
+```
+
+## Distribución de Bernoulli
+Experimento con 2 resultados: éxito (1) o fracaso (0)  
+$$ P(X=x) = p^x(1-p)^{1-x} $$
+
+#### Ejemplo: Lanzamiento de moneda
+P(cara) = 0.6, X=1 si cara, 0 si sello
+
+**Solución manual:**  
+$P(X=1) = 0.6$  
+$P(X=0) = 0.4$
+
+**Solución en R:**
+```{r}
+p <- 0.6
+dbinom(1, size = 1, prob = p)  # P(X=1)
+dbinom(0, size = 1, prob = p)  # P(X=0)
+```
+
+## Distribución binomial
+Número de éxitos en n ensayos Bernoulli independientes  
+$$ P(X=k) = \binom{n}{k} p^k (1-p)^{n-k} $$
+
+#### Ejemplo: Componentes defectuosos
+10 componentes, P(defectuoso)=0.1, Calcular P(exactamente 2 defectuosos)
+
+**Solución manual:**  
+$P(X=2) = \binom{10}{2} (0.1)^2 (0.9)^8 = 45 \times 0.01 \times 0.43046721 \approx 0.1937$
+
+**Solución en R:**
+```{r}
+dbinom(2, size = 10, prob = 0.1)
+```
+
+## Distribución hipergeométrica
+Muestreo sin reemplazo  
+$$ P(X=k) = \frac{\binom{K}{k} \binom{N-K}{n-k}}{\binom{N}{n}} $$
+
+#### Ejemplo: Lotería
+20 boletos, 5 premiados. Se compran 3 boletos. Calcular P(2 premiados)
+
+**Solución manual:**  
+$P(X=2) = \frac{\binom{5}{2} \binom{15}{1}}{\binom{20}{3}} = \frac{10 \times 15}{1140} \approx 0.1316$
+
+**Solución en R:**
+```{r}
+dhyper(2, m = 5, n = 15, k = 3)
+```
+
+## Distribución de Poisson
+Eventos raros en intervalo continuo  
+$$ P(X=k) = \frac{e^{-\lambda} \lambda^k}{k!} $$
+
+#### Ejemplo: Llamadas telefónicas
+En promedio 3 llamadas/hora. Calcular P(exactamente 5 llamadas en una hora)
+
+**Solución manual:**  
+$P(X=5) = \frac{e^{-3} 3^5}{5!} = \frac{0.049787 \times 243}{120} \approx 0.1008$
+
+**Solución en R:**
+```{r}
+dpois(5, lambda = 3)
+```
+
+# Resolución de Ejercicios Propuestos
+
+## Ejercicios Manuales
+
+### Ejercicio 1
+
+**Los datos siguientes representan los pesos de los recién nacidos en un hospital de una gran ciudad del este de Estados Unidos**
+
+
+```{r}
+datos= c(2, 4, 3,3, 4, 1, 5, 0, 5, 1, 5, 2, 5, 6, 5, 8, 5, 9, 5, 9, 6, 0, 6, 1, 6, 2, 6, 3, 6, 3, 6, 4, 6, 4, 6, 5, 6, 7, 6, 8, 7, 2, 7, 4, 7, 5, 7, 5, 7, 6, 7, 6, 7, 7, 7, 8, 7, 8, 7, 9, 7, 9, 8, 3, 8, 3, 8, 5, 8, 8, 9, 2, 9, 7, 9, 8, 9, 9, 10, 0, 10, 3, 10, 5)
+
+```
+
+$$
+Datos = [2, 4, 3,3, 4, 1, 5, 0, 5, 1, 5, 2, 5, 6, 5, 8, 5, 9, 5, 9, 6, 0, 6, 1, 6, 2, 6, 3,\\
+6, 3, 6, 4, 6, 4, 6, 5, 6, 7, 6, 8, 7, 2, 7, 4, 7, 5, 7, 5, 7, 6, 7, 6, 7, 7, 7, 8, 7, 8,\\ 7, 9, 7, 9, 8, 3, 8, 3, 8, 5, 8, 8, 9, 2, 9, 7, 9, 8, 9, 9, 10, 0, 10, 3, 10, 5]\\
+$$
+
+
+
+*Literal a: DIAGRAMA DE TALLOS Y HOJAS*
+
+$$
+0|000000\\
+2|00000000000\\
+4|00000000000000000\\
+6|00000000000000000000000000\\
+8|0000000000000000000\\
+10|000\\
+$$
+
+
+*Literal b: LA MEDIA MUESTRAL*
+
+$$
+Media = \sum_{i=1}^{n} \frac{datos}{NumeroDatos}
+= \sum_{i=1}^{n} \frac{datos}{83}
+=6.12
+$$
+
+
+*Literal c: LA MEDIANA MUESTRAL*
+$$
+\begin{aligned}
+DatosOrdenados &= [0, 0, 0,1, 1, 1,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5,5\\
+           &\quad 5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7\\
+           &\quad 7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,10,10\\
+           &\quad 10,33, 6] \\[10pt] 
+MedianaParaImpar &= x_{\left(\frac{n+1}{2}\right)} \\
+x_m &= \frac{84+1}{2}= 42.5= 42 \\
+x_m &= 6
+\end{aligned}
+$$
+
+
+*Literal d: DESVIACION TIPICA MUESTRAL*
+
+$$
+\sigma=\sqrt{\sum_{i=1}^{n} \frac{(datos-media)^2}{NumeroDatos-1}}\\
+\sigma=\sqrt{\sum_{i=1}^{n} \frac{(datos-6.12)^2}{84-1}}\\
+\sigma=3.9
+$$
+
+*Literal e: PROPORCION DE LOS VALORES DEL INTERVALO DE LA MEDIA MAS MENOS EL DOBLE DE LA DESVIACION TIPICA MUESTRAL*
+
+$$
+limInferior= media-2*\sigma=6.12-2(3.9)=-1.68 \\
+limSuperior= media+2*\sigma =6.12+2(3.9)=13.92\\
+.\\
+Intervalo = [2,4,4,1,5,0,5,1,5,2,5,6,5,8,5,9,5,9,6,0,6,1,6,2,6,3,6\\
+           3,6,4,6,4,6,5,6,7,6,8,7,2,7,4,7,5,7,5,7,6,7,6,7,7,7,8\\
+          7 ,8,7,9,7,9,8,3,8,3,8,5,8,8,9,2,9,7,9,8,9,9,10,0,10,3,10,5]\\
+.\\
+Proporcion= \frac{ElementosIntervalo}{ElementosDatos}\\
+Proporcion= \frac{82}{84}=0.976
+$$
+
+*Literal f: DATOS APROXIMADAMENTE NORMALES*
+
+```{r}
+hist(datos)
+```
+
+No son normales porque no llega a tener forma de campana 
+
+### Ejercicio 2
+
+**Una cafetería ofrece un menú con tres platos. Se puede elegir un plato principal, un complemento y un postre. Las elecciones posibles de cada uno son las siguientes:**
+
+*Literal a: LISTAR LOS RESULTADOS DEL ESPACIO MUESTRAL S*
+
+$$
+Plato Principal\\
+Pollo= P\\
+Filete= F\\
+.\\
+Complemento\\
+Pasta= Pa\\
+Arroz= A\\
+Patata= Pt\\
+.\\
+Postre\\
+Helado= H\\
+Tarta= T\\
+Gelatina= G\\
+combinaciones= 3*3*2=18\\
+.\\
+S=("P", "Pa", "H"), ("P", "Pa", "G"), ("P", "Pa", "T")\\
+("P", "A", "H"), ("P","A", "G"),("P", "A", "T")\\
+("P", "Pt", "H"), ("P", "Pt", "G"), ("P", "Pt", "T")\\
+("F", "Pa", "H"), ("F", "Pa", "G"), ("F", "Pa", "T")\\
+("F", "A", "H"), ("F", "A", "G"), ("F", "A", "T"),\\ 
+("F", "Pt", "H"),("F", "Pt", "G"), ("F", "Pt", "T")\\
+$$
+
+*Literal b: LISTE LOS ELEMENTOS DE A SI A ES EL SUCESO CONSISTENTE DEL HELADO*
+
+
+$$
+A=("P", "Pa", "H"),("P", "A", "H"),("P", "Pt", "H")\\
+("F", "Pa", "H"),("F","A", "H")\\
+("F","Pt", "H")\\
+$$
+*Literal c: LISTE LOS ELEMENTOS DE B SI B ES EL SUCESO CONSISTENTE DEL POLLO*
+
+$$
+B=("P", "Pa", "H"),("P", "Pa", "G"),("P", "Pa", "T")\\
+("P", "A", "H"),("P","A", "G"), ("P", "A", "T")\\
+("P", "Pt", "H"), ("P", "Pt", "G"), ("P", "Pt", "T")
+$$
+*Literal d: LISTE TODOS LOS RESUTADOS DE A INTERSECCION B*
+
+
+$$
+A Y B=("P", "Pa", "H"),("P", "A", "H"),("P", "Pt", "H")
+$$
+*Literal e: LISTE LOS ELEMENTOS DE C SI C ES EL SUCESO CONSISTENTE DEL ARROZ*
+
+
+$$
+C=("P", "A","H"),("P","A", "G"), ("P", "A", "T")\\
+("F", "A", "H"),("F","A", "G")\\
+("F", "A", "T")
+$$
+
+*Literal f: LISTE TODOS LOS RESUTADOS DE A INTERSECCION B INTERSECCION C*
+
+$$
+BYC=("P", "A", "H")
+$$
+
+### Ejercicio 3
+
+**Las soldaduras de juntas tubulares pueden tener dos tipos de defectos, que se denominarán A y B. Cada soldadura puede tener el defecto A con probabilidad 0,064, y el defecto B con probabilidad 0,043, y ambos defectos con probabilidad 0,025. Encuentre la proporción de soldaduras que:**
+
+*Literal a: TIENE EL DEFECTO A O EL DEFECTO B*
+
+
+$$
+A=0.064\\
+B=0.043\\
+AYB=0.025\\
+A+B= (A+B)-AYB\\
+A+B= (0.064+0.043)-0.025=0.082
+$$
+
+*Literal b: NO TIENEN DEFECTO ALGUNO*
+$$
+SINDEFECTO= 1-(A+B)=1-0.082=0.918
+$$
+
+### Ejercicio 4
+
+**Los pozos de petróleo perforados en la región A tienen una probabilidad de 0.2 de producir. Los pozos perforados en la región B tienen una probabilidad de 0.09. Se perfora un pozo en cada región. Suponga que los pozos producen de manera independiente.**
+
+*Literal a: PROBABILIDAD DE QUE AMBOS POZOS PRODUZCAN* 
+
+$$
+P(A)=0.2\\
+P(B)=0.09\\
+P(AYB)= PA*PB=0.2*0.09=0.018
+$$
+
+*Literal b: PROBABILIDAD DE QUE NINGUNO PRODUZCA*
+
+$$
+P(NINGUNO)= 1-(P(A)+P(B))= 1-(0.2+0.09)=0.71
+$$
+
+*Literal c: PROBABILIDAD DE QUE AL MENOS UNO PRODUZCA*
+
+$$
+P(ALMENOSUNO)= P(A)+P(B) =0.2+0.09= 0.29
+$$
+
+### Ejercicio 5
+**De todas las fallas de un tipo determinado de unidad de disco duro de computadora, se determina que 20% de éstos tiene dañado sólo el sector que contiene la tabla de asignación de archivos, en 70% sólo los sectores no esenciales están dañados y en 10% tanto el sector de asignación como uno o más sectores no esenciales están dañados. Se selecciona aleatoriamente una unidad de disco dañada y se examina.**
+
+*Literal a: PROBABILIDAD DE QUE EL SECTOR DE ASIGNACION ESTE DAÑADO*
+
+$$
+A= SoloAsgingacion\\
+B= SoloNoEsencial\\
+P(A)=0.2\\
+P(B)=0.7\\
+P(AYB)=0.1\\
+P(Asignacion)= P(A)+P(AYB)\\
+P(Asignacion)= 0.2+0.1=0.3
+$$
+*Literal b: PROBABILIDAD DE QUE UN SECTOR NO ESENCIAL ESTE DAÑADO*
+
+$$
+P(NoEsencial)= P(B)+P(AYB)\\
+=0.7+0.1=0.8
+$$
+
+*Literal c: PROBABILIDAD DE QUE ALGUNOS SECTORES NO ESENCIALES ESTEN DAÑADOS, DADO QUE LA UNIDAD DE DISCO TIENE UN SECTOR DE ASIGNACION DAÑADO*
+
+$$
+P(NoEsencial|Asignacion)=\frac{P(AYB)}{P(Asignacion)}
+=\frac{0.1}{0.3}=0.33
+$$
+
+### Ejercicio 6
+
+**Un sistema de aspersión automático especial tiene dos tipos diferentes de dispositivos de activación para cada regadera. Un tipo tiene una confiabilidad de 0.9; es decir, la probabilidad de que se active cuando debe el aspersor es 0.9. El otro tipo, que opera independientemente del primer tipo, tiene una confiabilidad de 0.8. Si se dispara cualquier dispositivo, el aspersor se activará. Suponga que empieza un fuego cerca de una regadera.**
+
+*Literal a: PROBABILIDAD DE QUE LA REGADERA SE ACTIVE*
+
+$$
+A=PrimerDispositivo\\
+B=SegundoDispositivo\\
+P(A)=0.9\\
+P(B)=0.8\\
+P(A+B)=P(A)+P(B)-P(AYB)=0.9+0.8-(0.9*0.8)=0.98\\
+$$
+
+
+
+*Literal b: PROBABILIDAD DE QUE LA REGADERA NO SE ACTIVE*
+$$
+P((A+B)')=1-P(A+B)=1-0.98=0.02
+$$
+
+
+
+*Literal c: PROBABILIDAD DE QUE AMBOS DISPOSITIVOS TRABAJAJEN ADECUADAMENTE*
+$$
+P(AYB)=P(A)*P(B)= 0.9*0.8=0.72
+$$
+
+*Literal d: PROBABILIDAD DE QUE SOLO EL DISPOSITIVO A TRABAJE ADECUADAMENTE*
+$$
+P(SoloA)= P(A)*(P(B'))=0.9*(1-0.8)=0.18
+$$
+
+
+### Ejercicio 7
+
+**Un 52% de los estudiantes de una universidad son mujeres. Un 5% de dichos estudiantes pretenden especializarse en Ciencias de la Computación. Un 2% de los estudiantes son mujeres que se están especializando en Ciencias de la Computación. Si se selecciona aleatoriamente a un estudiante, determine la probabilidad condicionada de que:**
+
+*Literal a: PROBABILIDAD DE QUE SEA MUJER DADO QUE SE ESPECIALIZA EN CIENCIAS DE LA COMPUTACION*
+
+$$
+A= SonMujeres\\
+B= SonHombres\\
+C= Computacion\\
+P(A)=0.52\\
+P(B)=0.48\\
+P(C)=0.05\\
+P(AYC)=0.02\\
+P(A|C)= \frac{P(AYC)}{P(C)}=\frac{0.02}{0.05}=0.4
+$$
+
+
+
+*Literal b: PROBABILIDAD DE QUE SE ESPECIALICE EN CIENCIAS DE LA COMPUTACION DADO QUE SEA MUJER*
+
+$$
+P(C|A)=\frac{P(AYC)}{P(A)}=\frac{0.02}{0.52}=0.038
+$$
+
+
+
+### Ejercicio 8
+
+**Cada chip de ordenador producido por la maquina A es defectuoso con probabilidad 0,10; mientras que los chips producidos por la máquina B tienen probabilidad 0,05 de ser defectuosos. Si se toman un chip producido por la máquina A y otro producido por la maquina B, encuentre la probabilidad (asumiendo independencia) de que:**
+
+*Literal a: PROBABILIDAD DE QUE AMBOS SEAN DEFECTUOSOS*
+
+$$
+P(A)=0.10\\
+P(B)=0.05\\
+P(AYB)=0.10*0.05= 0.005
+$$
+
+*Literal b: PROBABILIDAD DE QUE NINGUNO SEA DEFECTUOSO*
+
+$$
+P((A+B)')=1-(P(A+B))=1-(P(A)+P(B)-P(AYB))=1-(0.10-0.05-0.005)=0.855
+$$
+
+*Literal c: PROBABILIDAD DE QUE SOLO UNO DE ELLOS SEA DEFECTUOSO*
+
+
+$$
+P(SoloUno)= P(A)+P(B)-2*P(AYB)=0.10+0.05-2*(0.005)=0.14
+$$
+
+
+*Literal d: PROBABILIDAD DE QUE EL CHIP SEA DEFECTUOSO POR LA MAQUINA A DADO QUE SOLO UNO DE LOS CHIPS RESULTO DEFECTUOSO*
+
+$$
+P(A|SoloUno)=\frac{P(AYSoloUno)}{P(SoloUno)}=\frac{P(A)*P(SoloUno|A)}{P(SoloUno)}=\frac{0.10*P(B')}{0.14}=\frac{0.10*(1-0.05)}{0.14}=0.678
+$$
+
+*Literal e: PROBABILIDAD DE QUE EL CHIP SEA DEFECTUOSO POR LA MAQUINA B DADO QUE SOLO UNO DE LOS CHIPS RESULTO DEFECTUOSO*
+$$
+P(B|SoloUno)=\frac{P(BYSoloUno)}{P(SoloUno)}=\frac{P(B)*P(SoloUno|B)}{P(SoloUno)}=\frac{0.05*P(BA)}{0.14}=\frac{0.05*(1-0.1)}{0.14}=0.321
+$$
+
+### Ejercicio 9
+
+**En una ciudad, el 52% de los residentes con edad de votar son republicanos, y el otro 48% son demócratas. Entre los residentes, un 64% de los republicanos y un 42% de los demócratas se muestran a favor de que se suspenda una política activa de alquileres promovida por el ayuntamiento. Se selecciona aleatoriamente a un residente con derecho a voto.**
+
+
+*Literal a: PROBABILIDAD ESTE A FAVOR DE LA SUSPENCION*
+$$
+A= SonRepublicanos\\
+B= SonDemocratas\\
+C= Favor\\
+P(A)=0.52\\
+P(B)=0.48\\
+P(C|A)=0.64\\
+P(C|B)=0.42\\
+P(C)= (P(A)*P(C|A))+(P(B)*P(C|B))\\
+P(C)= (0.52*0.64)+(0.48*0.42)\\
+P(C)=0.53k
+$$
+
+*Literal b: PROBABILIDAD DE QUE SEA REPUBLICANA DADO QUE ESTA EN CONTRA*
+
+$$
+P(A|C')= \frac{P(AYC')}{P(C')}=\frac{P(A)*P(C'|A)}{P(C')}=\frac{0.52*0.36}{1-0.53}=0.398
+$$
+
+### Ejercicio 10
+
+**A un total de 500 parejas trabajadoras casadas se les preguntó si cada uno de sus miembros tenía un salario por encima de los 75 000 $. Se obtuvo la siguiente información:**
+
+| Esposa         | Marido < 75k | Marido ≥ 75k |
+|----------------|--------------|--------------|
+| Menos de 75k   | 212          | 198          |
+| Más de 75k     | 36           | 54           |
+
+*Literal a: PROBABILIDAD DE QUE EL MARIDO GANE MENOS DE 75000$*
+
+$$
+M= MaridoGaneMas\\
+E= EsposaGaneMas\\
+P(M')=1-P(M)=1-(\frac{198}{500}+\frac{54}{500})=0.496
+$$
+
+
+*Literal b: PROBABILIDAD CONDICIONADA QUE LA ESPOSA GANE MAS DADO QUE EL ESPOSO GANA MAS*
+
+$$
+P(E|M)= \frac{P(EYM)}{P(M)}= \frac{54/100}{198/100+54/100}=0.21
+$$
+
+*Literal c: PROBABILIDAD CONDICIONADA QUE LA ESPOSA GANE MAS DADO QUE EL MARIDO GANA MENOS*
+$$
+P(E|M')= \frac{P(EYM')}{P(M')}= \frac{36/100}{212/100+36/100}=0.14
+$$
+
+*Literal d: ¿LOS SALARIOS DE LA ESPOSA Y EL MARIDO SON INDEPENDIENTES?*
+
+$$
+P(EYM)=0.54\\
+P(E)*P(M)= (36/100+54/100)*(198/100)+(54/100)=2.68\\
+$$
+No son independientes porque no cumplen con la propiedad P_EYM =P_E*P_M
+
+### Ejercicio 11
+**Cierto tipo de componente esta empaquetado en lotes de cuatro. Sea X el número de componentes que funcionan de modo adecuado en un lote elegido de manera aleatoria.Suponga que la probabilidad de que exactamente x componen- tes funcionen es proporcional a x; en otras palabras, suponga que la función de masa de probabilidad de X es dada por**
+
+$$
+p(x) =
+\begin{cases}
+cx, & \text{si } x = 1, 2, 3, \text{ o } 4 \\
+0,  & \text{de otro modo}\\
+\end{cases}
+$$
+
+*Literal a: VALOR DE C PARA QUE P(X) SEA UNA FUNCION DE MASA DE PROBABILIDAD*
+
+$$
+P(X)= c*X\\
+P(1)=c*1\\
+P(2)=c*2\\
+P(3)=c*3\\
+P(4)=c*4\\
+P(1)+P(2)+P(3)+P(4)=1\\
+1=c*(1+2+3+4)\\
+1=c*10\\
+c=1/10\\
+$$
+
+*Literal b: DETERMINE P(X=2)*
+
+$$
+P(X=2)=\frac{1}{10}*2=1/5
+$$
+
+*Literal c: MEDIA DE NUMEROS DE COMPONENTES QUE FUNCIONAN ADECUADAMENTE*
+$$
+E(X)= \sum P(X)*X\\
+E(1)= P(1)*1=\frac{1}{10}\\
+E(2)= P(2)*2=\frac{1}{10}*4\\
+E(3)= P(3)*3=\frac{1}{10}*9\\
+E(4)= P(4)*4=\frac{1}{10}*16\\
+E(X)=3
+$$
+
+*Literal d: VARIANZA DE NUMERO DE COMPONENTES FUNCIONAN ADECUADAMENTE*
+
+$$
+\sigma^2= \sum (X-E(X))^2 *P(X)\\
+\sigma^2(1)= (1-E(1))^2 *P(1)=(1-3)^2*\frac{1}{10}=0.4\\
+\sigma^2(2)= (2-E(2))^2 *P(2)=(2-3)^2*\frac{2}{10}=0.2\\
+\sigma^2(3)= (3-E(3))^2 *P(3)=(3-3)^2*\frac{3}{10}=0\\
+\sigma^2(4)= (4-E(4))^2 *P(4)=(4-3)^2*\frac{4}{10}=0.4\\
+\sigma^2=\sigma^2(1)+\sigma^2(2)+\sigma^2(3)+\sigma^2(4)=0.4+0.2+0+0.4=1
+$$
+
+*Literal e: DESVIACION ESTANDAR DEL NUMERO DE COMPONENTES QUE FUNCIONAN ADECUADAMENTE*
+$$
+\sigma= \sqrt \sigma^2\\
+\sigma= \sqrt 1=1
+$$
+
+### Ejercicio 12
+
+**Las partículas son un componente muy importante de la contaminación atmosférica en muchas áreas. Es interesante estudiar los tamaños de las partículas contaminantes. Sea X el diámetro, en micrómetros, de una partícula elegida aleatoriamente. Suponga que en cierta área, la función de densidad de probabilidad de X es inversamente proporcional al volumen de la partícula; es decir, suponga que**
+
+$$
+f(x) = 
+\begin{cases} 
+\dfrac{c}{x^3} & \text{si } x \geq 1 \\
+0 & \text{si } x < 1 
+\end{cases}
+$$
+
+*Literal a: DETERMINE EL VALOR DE c PARA QUE f_X SEA UNA FUNCION DE DENSIDAD Y PROBABILIDAD*
+$$
+f(X)= \frac{c}{X^3}\\
+f(1)+...f(n)=1\\
+\int_1^{\infty} f(x)\, dx = \int_1^{\infty} \frac{1}{x^3}\, dx = \frac{1}{2}\\
+c \cdot \frac{1}{2} = 1 \Rightarrow c = 2
+$$
+
+*Literal b: DETERMINE LA MEDIA DEL DIAMETRO DE LA PARTICULA*
+
+
+$$
+f(X) = \frac{2}{X^3}\\
+E[X] = \int_1^{\infty} X \cdot f(X)\, dx = \int_1^{\infty} X \cdot \frac{2}{X^3}\, dx\\
+E[X] = \int_1^{\infty} \frac{2}{X^2}\, dx = 2 \cdot \int_1^{\infty} \frac{1}{X^2}\, dx
+= 2 \cdot \left[ -\frac{1}{X} \right]_1^{\infty} = 2 \cdot (0 - (-1)) = 2\\
+\boxed{E[X] = 2}\\
+$$
+
+*Literal c: FUNCION DE DISTRIBUCION ACUMULATIVA DEL DIAMETRO DE LA PARTICULA*
+$$
+f(X) = \frac{2}{X^3}\\
+F(X) = \int_1^{X} f(X)\, dx = \int_1^{X} \frac{2}{X^3}\, dx
+=  \left[ -\frac{1}{X^2} \right]_1^X = \left( -\frac{1}{X^2} + 1 \right)\\
+F(x) = 1 - \frac{1}{X^2}, \quad \text{para } X \geq 1\\
+F(x) = 0, \quad \text{para } X < 1\\
+$$
+
+*Literal d: DETERMINE LA MEDIANA DEL DIAMETRO DE LA PARTICULA*
+
+$$
+F(M)=0.5\\
+1-\frac{1}{M^2}=0.5\\
+M^2=2\\
+M=\sqrt2=1.41
+$$
+
+*Literal e: ¿QUÉ PROPORCION DE PARTICULAS CONTAMINANTES SON PM_10?*
+$$
+F(10)=1-\frac{1}{10^2}=0.99
+$$
+
+### Ejercicio 13
+
+**La tabla siguiente presenta la función de masa de probabilidad del número de defectos X en un tablero de circuitos impresos elegido aleatoriamente.**
+$$
+\begin{array}{c|cccc}
+x & 0 & 1 & 2 & 3 \\
+\hline
+p(x) & 0.5 & 0.3 & 0.1 & 0.1 \\
+\end{array}
+$$
+
+*Literal a: DETERMINE P_X<2*
+$$
+P(0)=0.5\\
+P(1)=0.3\\
+P(X<2)=0.8
+$$
+
+
+
+*Literal b: DETERMINE P_X>=1*
+$$
+P(1)=0.3\\
+P(2)=0.1\\
+P(3)=0.1\\
+P(X>=1)=0.5
+$$
+
+
+*Literal c: DETERMINE U_X*
+$$
+U(X)=\sum f(X)*X\\
+U(0)=f(0)*0=0\\
+U(1)=f(1)*1=0.3\\
+U(2)=f(2)*2=0.2\\
+U(3)=f(3)*3=0.3\\
+U(X)=0.8
+$$
+
+
+*Literal d: DETERMINE LA VARIANZA*
+
+$$
+\sigma^2=\sum (X-u(X))^2*f(X)\\
+\sigma^2(0)= (0-u(0))^2*f(0)=(0-0.8)^2*0.5=0.32\\
+\sigma^2(1)= (1-u(1))^2*f(1)=(1-0.8)^2*0.3=0.012\\
+\sigma^2(2)= (2-u(2))^2*f(2)=(2-0.8)^2*0.1=0.144\\
+\sigma^2(3)= (3-u(3))^2*f(3)=(3-0.8)^2*0.1=0.484\\
+\sigma^2= 0.96
+$$
+
+### Ejercicio 14
+**Un jugador de basquetbol está a punto de tirar hacia la parte superior del tablero. La probabilidad de que anote el tiro es de 0.55.**
+
+*Literal a: SEA X=1, X ANOTA. DETERMINE LA MEDIA Y LA VARIANZA DE X*
+
+$$
+P(X=1)=0.55\\
+P(X=0)=0.45\\
+E(X)= 0.55\\
+V(X)=P(X=1)(1-P(X=1))= 0.55(1-0.55)=0.25
+$$
+
+
+
+*Literal b: SI ANOTA EL TIRO TIENE DOS PUNTOS SI LO FALLA NO RECIBE PUNTOS, SEA Y EL NUMERO DE TIROS ANOTADOS ¿TIENE UNA DISTRIBUCION DE BERNOULLI? SI ES ASI, ENCUENTRE LA PROBABILIDAD DE EXITO, SI NO EXPLIQUE POR QUE*
+
+$$
+Y=2X
+$$
+No es una distribucion de Bernoulli porque no tiene un exito (1) o un fracaso (0) lo que hace cambiar la probabilidad de cada variable pero puede llegar a ser una transformacion
+
+*Literal c: DETERMINE LA MEDIA Y VARIANZA DE Y*
+$$
+\mu_Y = 2 \cdot \mathbb{E}[X]=2*0.55=1.1\\
+\sigma_Y^2 = 2^2 \cdot \sigma_X^2 = 4 \cdot \sigma_X^2=4*0.25=1
+$$
+
+### Ejercicio 15
+
+**En un patrón aleatorio de ocho bits utilizado para probar un microcircuito, cada bit tiene la misma probabilidad de ser 0 o 1. Suponga que los valores de los bits son independientes.**
+
+*Literal a: PROBABILIDAD DE QUE TODOS LOS BITS SEAN 1*
+$$
+P_8 = \binom{8}{8} \cdot P^8 \cdot (1 - P)^{n - 8}\\
+P_8 = \binom{8}{8} \cdot (0.5)^8 \cdot (1 - 0.5)^0 = 1 \cdot (0.5)^8 \cdot 1 = (0.5)^8\\
+P_8 = \frac{1}{256}=0.0039\\
+$$
+
+
+
+*Literal b: PROBABILIDAD DE QUE 3 DE LOS BITS SEAN 1*
+
+$$
+P_3 = \binom{8}{3} \cdot P^3 \cdot (1 - P)^{n - 3}\\
+\binom{8}{3} = \frac{8!}{3!(8 - 3)!} = \frac{8 \cdot 7 \cdot 6}{3 \cdot 2 \cdot 1} = 56\\
+P_3 = 56 \cdot (0.5)^3 \cdot (1 - 0.5)^5 = 56 \cdot (0.5)^3 \cdot (0.5)^5 = 56 \cdot (0.5)^8\\
+P_3 = 56 \cdot \frac{1}{256} = \frac{56}{256} = \frac{7}{32}=0.22\\
+$$
+
+
+*Literal c: PROBABILIDAD DE QUE AL MENOS 6 SEAN 1*
+$$
+P(X \geq 6) = P_6 + P_7 + P_8\\
+P_6 = \binom{8}{6} \cdot P^6 \cdot (1 - P)^{2} = \frac{8!}{6!2!} \cdot (0.5)^6 \cdot (0.5)^2 = 28 \cdot (0.5)^8\\
+P_7 = \binom{8}{7} \cdot P^7 \cdot (1 - P)^{1} = \frac{8!}{7!1!} \cdot (0.5)^7 \cdot (0.5)^1 = 8 \cdot (0.5)^8\\
+P_8 = \binom{8}{8} \cdot P^8 \cdot (1 - P)^{0} = \frac{8!}{8!0!} \cdot (0.5)^8 = 1 \cdot (0.5)^8\\
+P(X \geq 6) = \left(28 + 8 + 1\right) \cdot (0.5)^8 = 37 \cdot \frac{1}{256} = \frac{37}{256}=0.144\\
+$$
+
+
+
+*Literal d: PROBABILIDAD DE QUE AL MENOS 2 SEAN 1*
+$$
+P(X \geq 2) = 1 - (P_0 + P_1)\\
+P_0 = \binom{8}{0} \cdot P^0 \cdot (1 - P)^8 = 1 \cdot 1 \cdot (0.5)^8 = \frac{1}{256}\\
+P_1 = \binom{8}{1} \cdot P^1 \cdot (1 - P)^7 = 8 \cdot (0.5)^1 \cdot (0.5)^7 = 8 \cdot (0.5)^8 = \frac{8}{256}\\
+P(X \geq 2) = 1 - \left( \frac{1}{256} + \frac{8}{256} \right) = 1 - \frac{9}{256} = \frac{247}{256}=0.96\\
+$$
+
+
+### Ejercicio 16
+
+**La probabilidad de que una bombilla fluorescente funcione durante al menos 500 horas es 0,90. Si se tienen 8 de estas bombillas, calcule la probabilidad de que:**
+
+*Literal a: TODAS LAS BOMBILLAS FUNCIONEN AL MENOS 500 HORAS*
+
+$$
+P_8 = \binom{8}{8} \cdot P^8 \cdot (1 - P)^0\\
+P_8 = 1 \cdot (0.9)^8 \cdot 1 = (0.9)^8\\
+P_8 = 0.43046721\\
+P_8 \approx 0.4305\\
+$$
+*Literal b: EXACTAMENTE 7 DE ELLAS FUNCIONEN CORRECTAMENTE*
+$$
+P_7 = \binom{8}{7} \cdot P^7 \cdot (1 - P)^1\\
+\binom{8}{7} = \frac{8!}{7! \cdot 1!} = 8\\
+P_7 = 8 \cdot (0.9)^7 \cdot (0.1)^1\\
+P_7 = 8 \cdot 0.4782969 \cdot 0.1 = 0.38263752\\
+P_7 \approx 0.3826\\
+$$
+
+*Literal c: CUAL ES EL VALOR ESPERADO DEL NUMERO DE BOMBILLAS QUE FUNCIONARAN AL MENOS 500 HORAS*
+$$
+\mathbb{E}[X] = n \cdot P\\
+\mathbb{E}[X] = 8 \cdot 0.9 = 7.2
+$$
+
+*Literal d: VARIANZA DEL NUMERO DE BOMBILLAS QUE FUNCIONARAN AL MENOS 500 HORAS*
+
+$$
+\sigma^2 = n \cdot P \cdot (1 - P)\\
+\sigma^2 = 8 \cdot 0.9 \cdot (1 - 0.9) = 8 \cdot 0.9 \cdot 0.1 = 0.72
+$$
+
+### Ejercicio 17
+
+**Un cargamento contiene 40 elementos. Se seleccionará de forma aleatoria y se probará cinco elementos. Si dos o más están defectuosos, se regresará el cargamento.**
+
+*Literal a: SI EL CARGAMENTO TIENE 5 ELEMENTOS DEFECTUOSOS CUAL ES LA PROBABILIDAD DE QUE SEAN ACEPTADOS*
+
+$$
+N = 40 \quad (\text{total de elementos}) \\
+D = 5 \quad (\text{defectuosos}) \\
+n = 5 \quad (\text{muestra}) \\
+P(X = 0) = \frac{\binom{5}{0} \cdot \binom{35}{5}}{\binom{40}{5}} \\
+P(X = 1) = \frac{\binom{5}{1} \cdot \binom{35}{4}}{\binom{40}{5}} \\
+P_{\text{aceptado}} = P(X = 0) + P(X = 1)= 0.89 \\
+$$
+
+
+*Literal b: SI EL CARGAMENTO CONTIENE 10 ELEMENTOS DEFECTUOSOS CUAL ES LA PROBABILIDAD DE QUE REGRESEN*
+$$
+N = 40 \quad D = 10 \quad n = 5 \\
+P(X = 0) = \frac{\binom{10}{0} \cdot \binom{30}{5}}{\binom{40}{5}} = \frac{1 \cdot 142506}{658008} = 0.2165 \\
+P(X = 1) = \frac{\binom{10}{1} \cdot \binom{30}{4}}{\binom{40}{5}} = \frac{10 \cdot 27405}{658008} = \frac{274050}{658008} = 0.4166 \\
+P(X \geq 2) = 1 - \left(0.2165 + 0.4166\right) = 1 - 0.6331 = \mathbf{0.3669} \\
+$$
+
+### Ejercicio 18
+
+**Quince automóviles son llevados a una concesionaria para validar su garantía. Suponga que cinco presentan graves problemas de motor, mientras que diez tienen problemas sin importancia. Se eligen aleatoriamente seis automóviles para componerlos. ¿Cuál es la probabilidad de que dos tengan graves problemas?**
+
+
+*Literal a: CUAL ES LA PROBABILIDAD DE QUE DOS TENGAN GRAVEZ PROBLEMAS*
+$$
+N = 15 \quad (\text{total de automóviles}) \\
+D = 5 \quad (\text{graves problemas}) \\
+S = 10 \quad (\text{sin importancia}) \\
+n = 6 \quad (\text{seleccionados}) \\
+P(X = 2) = \frac{\binom{5}{2} \cdot \binom{10}{4}}{\binom{15}{6}} \\
+\binom{5}{2} = 10 \quad \binom{10}{4} = 210 \quad \binom{15}{6} = 5005 \\
+P(X = 2) = \frac{10 \cdot 210}{5005} = \frac{2100}{5005} = \mathbf{0.4194} \\
+$$
+
+### Ejercicio 19
+**El número de mensajes recibidos por el tablero computado de anuncios es una variable aleatoria de Poisson con una razón media de ocho mensajes por hora.**
+
+*Literal a. ¿Cuál es la probabilidad de que se reciban cinco mensajes en una hora?* 
+$$
+X \sim \text{Poisson}(\lambda = 8) \\
+P(X = 5) = \frac{e^{-8} \cdot 8^5}{5!} = \frac{e^{-8} \cdot 32768}{120} \\
+e^{-8} \approx 0.0003355 \quad \Rightarrow \quad P(X = 5) \approx \frac{0.0003355 \cdot 32768}{120} = \frac{10.999}{120} = \mathbf{0.0917} \\
+$$
+*Literal b. ¿Cuál es la probabilidad de que se reciban diez mensajes en 1.5 horas?*
+$$
+\lambda = 8 \cdot 1.5 = 12 \\
+X \sim \text{Poisson}(12) \\
+P(X = 10) = \frac{e^{-12} \cdot 12^{10}}{10!} = \frac{e^{-12} \cdot 61917364224}{3628800} \\
+e^{-12} \approx 6.1442 \times 10^{-6} \\
+P(X = 10) \approx \frac{6.1442 \times 10^{-6} \cdot 61917364224}{3628800} = \frac{380.7}{3628800} = \mathbf{0.1048} \\
+$$
+*Literal c. ¿Cuál es la probabilidad de que se reciban menos de tres mensajes en 1% horas?*
+$$
+\lambda = 8 \cdot 1.5 = 12 \\
+P(X < 3) = P(0) + P(1) + P(2) \\
+P(0) = \frac{e^{-12} \cdot 12^0}{0!} = e^{-12} = 6.1442 \times 10^{-6} \\
+P(1) = \frac{e^{-12} \cdot 12^1}{1!} = 12 \cdot e^{-12} = 7.3730 \times 10^{-5} \\
+P(2) = \frac{e^{-12} \cdot 12^2}{2!} = \frac{144 \cdot e^{-12}}{2} = 4.4282 \times 10^{-4} \\
+P(X < 3) = 6.1442 \times 10^{-6} + 7.3730 \times 10^{-5} + 4.4282 \times 10^{-4} = \mathbf{0.000523} \\
+$$
+
+### Ejercicio 20
+
+**La concentración de partículas en una suspensión es 2 por mL. Se agita por completo la concentración, y posteriormente se extraen 3 mL. Sea X el numero de partículas que son retiradas. Determine**
+
+*Literal a. P(X=5)*
+$$
+P(X = 5) = \frac{e^{-6} \cdot 6^5}{5!} = \frac{e^{-6} \cdot 7776}{120} \\
+e^{-6} \approx 0.00247875 \\
+P(X = 5) \approx \frac{0.00247875 \cdot 7776}{120} = \frac{19.267}{120} = \mathbf{0.1606} \\
+$$
+*Literal b. P(X<=2)*
+$$
+P(X \leq 2) = P(0) + P(1) + P(2) \\
+P(0) = \frac{e^{-6} \cdot 6^0}{0!} = e^{-6} = 0.00247875 \\
+P(1) = \frac{e^{-6} \cdot 6^1}{1!} = 6 \cdot e^{-6} = 0.0148725 \\
+P(2) = \frac{e^{-6} \cdot 6^2}{2!} = \frac{36 \cdot e^{-6}}{2} = 0.0446175 \\
+P(X \leq 2) = 0.00247875 + 0.0148725 + 0.0446175 = \mathbf{0.06197} \\
+$$
+*Literal c. P(X>1)*
+$$
+P(X > 1) = 1 - P(0) - P(1) \\
+= 1 - (0.00247875 + 0.0148725) = 1 - 0.0173513 = \mathbf{0.9826} \\
+$$
+*Literal d. u_x*
+$$
+\mu_X = \lambda = \mathbf{6} \\
+$$
+*Literal e. sigma_x*
+$$
+\sigma_X = \sqrt{\lambda} = \sqrt{6} = \mathbf{2.45} \\
+$$
+
+### Ejercicio 21
+
+**Una persona se ha de encontrar con un amigo a las 2 de la tarde. Aunque dicha persona es siempre puntual, su amigo siempre se retrasa y, en realidad, llegará a la cita a una hora distribuida uniformemente entre las 2 y las 3 de la tarde. Calcule la probabilidad de que la persona citada tenga que esperar:**
+
+*Literal a. Al menos 30 minutos*
+$$
+P(X \geq 30) = \int_{30}^{60} \frac{1}{60} \, dx = \frac{60 - 30}{60} = \frac{30}{60} = \mathbf{0.5} \\
+$$
+*Literal b. Menos de 15 minutos*
+$$
+P(X < 15) = \int_{0}^{15} \frac{1}{60} \, dx = \frac{15 - 0}{60} = \frac{15}{60} = \mathbf{0.25} \\
+$$
+*Literal c. Entre 10 y 35 minutos*
+$$
+P(10 \leq X \leq 35) = \int_{10}^{35} \frac{1}{60} \, dx = \frac{35 - 10}{60} = \frac{25}{60} = \mathbf{0.4167} \\
+$$
+*Literal d. Menos de 45 minutos*
+$$
+P(X < 45) = \int_{0}^{45} \frac{1}{60} \, dx = \frac{45 - 0}{60} = \frac{45}{60} = \mathbf{0.75} \\
+$$
+
+### Ejercicio 22
+**Suponga que X es una variable aleatoria uniforme en el intervalo (0, 1). Esto es, a = 0 y b = 1 para la variable especificada en el problema 3. Calcule:**
+
+*Literal a. P(X>1/3)*
+$$
+P\left(X > \frac{1}{3} \right) = \int_{\frac{1}{3}}^1 1 \, dx = 1 - \frac{1}{3} = \frac{2}{3} = \mathbf{0.6667} 
+$$
+*Literal b P(X<=7)*
+$$
+P(X \leq 0.7) = \int_0^{0.7} 1 \, dx = 0.7 - 0 = \mathbf{0.7} 
+$$
+*Literal c. P(0.3<X<=0.9*
+$$
+P(0.3 < X \leq 0.9) = \int_{0.3}^{0.9} 1 \, dx = 0.9 - 0.3 = \mathbf{0.6} 
+$$
+*Literal d. P(0.2<=X<0.8)*
+$$
+P(0.2 \leq X < 0.8) = \int_{0.2}^{0.8} 1 \, dx = 0.8 - 0.2 = \mathbf{0.6} 
+$$
+
+### Ejercicio 23
+**Alguien argumenta que el tiempo de espera, en minutos, entre las visitas a un sitio web tiene una distribución exponencial con parámetro À = 1.**
+
+*Literal a. Sea X el tiempo de espera hasta la siguiente visita. Si la afirmación es verdadera, ¿a qué es igual P(X ≥ 5)?*
+
+$$
+P(X \geq 5) = \int_{5}^{\infty} e^{-x} \, dx = e^{-5} \\
+P(X \geq 5) \approx e^{-5} \approx \mathbf{0.0067} 
+$$
+*Literal b. Con base en la respuesta al inciso (a), si la afirmación es verdadera, ¿esperar cinco minutos es un tiempo de espera inusualmente largo?*
+$$
+\text{Sí, porque } P(X \geq 5) = 0.0067 < 0.05 \\
+\text{Esto indica que una espera de 5 minutos o más ocurre en menos del 5\% de los casos.} \\
+\text{Por lo tanto, es un evento inusualmente largo según el criterio común (nivel de significancia 0.05).} \\
+$$
+
+### Ejercicio 24
+**El tiempo de vida de un fusible en cierta aplicación tiene distribución exponencial con media de dos años.**
+
+*Literal a. ¿Cuál es el valor del parámetro LAMBDA?*
+$$
+\lambda = \frac{1}{2} = \mathbf{0.5} \\
+$$
+*Literal b. ¿Cuál es la mediana del tiempo de vida de dicho fusible?*
+$$
+\text{Mediana } = \frac{\ln(2)}{\lambda} = \frac{\ln(2)}{0.5} = 2 \ln(2) \approx \mathbf{1.3863} \text{ años} \\
+$$
+*Literal c.¿Cuál es la desviación estándar?*
+$$
+\sigma = \frac{1}{\lambda} = \frac{1}{0.5} = \mathbf{2} \text{ años} \\
+$$
+
+*Literal d.¿Cuál es el 60o. percentil?*
+$$
+P(X \leq x) = 0.60 \\
+1 - e^{-\lambda x} = 0.60 \\
+e^{-0.5x} = 0.40 \\
+-0.5x = \ln(0.40) \\
+x = -2 \ln(0.40) \approx -2 (-0.9163) = \mathbf{1.8326} \text{ años} \\
+$$
+*Literal e.Determine la probabilidad de que un fusible dure más de cinco años. *
+$$
+P(X > 5) = e^{-0.5 \cdot 5} = e^{-2.5} \approx \mathbf{0.0821} \\
+$$
+*Literal f. Si un fusible tiene un año y aún sigue funcionando,¿cual es la probabilidad de que funcione dos anos mas?*
+$$
+P(X > 3 \mid X > 1) = P(X > 2) = e^{-0.5 \cdot 2} = e^{-1} \approx \mathbf{0.3679} \\
+$$
+
+
+## Ejercicios Teóricos
+
+**Ejercicio 1.** Suponga que $\bar{x}$ es la media muestral de un conjunto de datos compuesto por los valores $x_1, ..., x_n$. Si los datos se transforman de acuerdo con la expresión:
+
+$$y_i = ax_i + b \quad i = 1, ..., n$$
+
+¿Cuál es la media muestral del conjunto de datos $y_1, ..., y_n$? (En la expresión anterior, $a$ y $b$ son constantes dadas.)
+
+La media muestral del conjunto de datos original es:
+
+$$\bar{x} = \frac{\sum_{i=1}^{n} x_i}{n}$$
+
+La media muestral del nuevo conjunto de datos transformado $\bar{y}$ es:
+
+$$\bar{y} = \frac{\sum_{i=1}^{n} y_i}{n} = \frac{\sum_{i=1}^{n} (ax_i + b)}{n}$$
+
+$$\bar{y} = \frac{a \sum_{i=1}^{n} x_i + \sum_{i=1}^{n} b}{n} = \frac{a \sum_{i=1}^{n} x_i + nb}{n}$$
+
+$$\bar{y} = a \frac{\sum_{i=1}^{n} x_i}{n} + \frac{nb}{n} = a\bar{x} + b$$
+
+Por lo tanto, la media muestral del conjunto de datos transformado es $\boxed{a\bar{x} + b}$.
+
+------------------------------------------------------------------------
+
+**Ejercicio 2.** Considere cinco números y suponga que la media de los cuatro primeros es 14.
+
+*(a) Si el quinto número es 24, ¿cuál es la media de los cinco números?*
+
+La suma de los cuatro primeros números es: $$S_4 = 14 \times 4 = 56$$
+
+Con el quinto número ($x_5 = 24$), la suma de los cinco números es: $$S_5 = S_4 + x_5 = 56 + 24 = 80$$
+
+La media de los cinco números es: $$\bar{x}_5 = \frac{S_5}{5} = \frac{80}{5} = 16$$
+
+*(b) Si la media de los cinco números es 24, ¿cuál es el valor del quinto número?*
+
+Si la media de los cinco números es 24, su suma es: $$S_5 = 24 \times 5 = 120$$
+
+Como la suma de los cuatro primeros es 56, el quinto número ($x_5$) es: $$x_5 = S_5 - S_4 = 120 - 56 = 64$$
+
+------------------------------------------------------------------------
+
+**Ejercicio 3.** La mediana de un conjunto de datos simétrico es igual a 40 y su tercer cuartil es igual a 55. ¿Cuál es el valor del primer cuartil?
+
+En un conjunto de datos simétrico, la distancia entre la mediana ($Q_2$) y los cuartiles ($Q_1$ y $Q_3$) es igual:
+
+$$Q_2 - Q_1 = Q_3 - Q_2$$
+
+Sustituyendo los valores dados ($Q_2 = 40$ y $Q_3 = 55$):
+
+$$40 - Q_1 = 55 - 40$$
+
+$$40 - Q_1 = 15$$
+
+Resolviendo para $Q_1$:
+
+$$Q_1 = 40 - 15 = 25$$
+
+El valor del primer cuartil es $\boxed{25}$.
+
+------------------------------------------------------------------------
+
+**Ejercicio 4.** Supongamos que se dispone de dos muestras distintas, de tamaños $n_1$ y $n_2$. Si la media muestral de la primera muestra es $\bar{x}_1$ y la de la segunda muestra es $\bar{x}_2$, ¿cuál es la media de la muestra conjunta, de tamaño $n_1 + n_2$?
+
+La suma de los valores en la primera muestra es $S_1 = \bar{x}_1 n_1$. La suma de los valores en la segunda muestra es $S_2 = \bar{x}_2 n_2$.
+
+La suma de los valores en la muestra conjunta es $S_{\text{conjunta}} = S_1 + S_2 = \bar{x}_1 n_1 + \bar{x}_2 n_2$.
+
+La media de la muestra conjunta ($\bar{x}_{\text{conjunta}}$) es la suma de los valores en la muestra conjunta dividida por el tamaño total de la muestra:
+
+$$\bar{x}{\text{conjunta}} = \frac{S{\text{conjunta}}}{n_1 + n_2} = \frac{\bar{x}_1 n_1 + \bar{x}_2 n_2}{n_1 + n_2}$$
+
+La media de la muestra conjunta es $\boxed{\frac{\bar{x}_1 n_1 + \bar{x}_2 n_2}{n_1 + n_2}}$.
+
+------------------------------------------------------------------------
+
+**Ejercicio 5.** Si $E[X] = \mu$, ¿cuánto vale $E[X - \mu]$?
+
+Recordando la siguiente propiedad de la esperanza matemática:\
+$$
+   E[aX + b] = aE[X] + b \quad \text{(para constantes } a, b).
+   $$ Tenemos que: $E[X - \mu]$:\
+$$
+   E[X - \mu] = E[X] - E[\mu].
+   $$ Como $\mu$ es una constante (no aleatoria), su esperanza es $\mu$:\
+$$
+   E[\mu] = \mu.
+   $$
+
+Ahora, como dato del ejercicio tenemos: $E[X] = \mu$. Entonces:\
+$$
+   E[X - \mu] = \mu - \mu = 0.
+   $$ $$
+\boxed{E[X - \mu] = 0}
+$$
+
+------------------------------------------------------------------------
+
+**Ejercicio 6.** Si $s^2$ es la varianza muestral de los datos $x_i$ ($i = 1, \ldots, n$), ¿cuál es la varianza muestral de los datos transformados $y_i = a x_i + b$ (donde $a$ y $b$ son constantes)?
+
+Recordando las siguientes propiedades de la varianza: 1. Propiedad 1: Efecto de la Constante Aditiva ($b$) $$
+   \text{Var}(X + b) = \text{Var}(X).
+   $$
+
+2.  Propiedad 2: Efecto de la Constante Multiplicativa ($a$)\
+    $$
+    \text{Var}(aX) = a^2 \text{Var}(X).
+    $$
+
+3.  Combinando Ambas Propiedades: Para $y_i = a x_i + b$: $$
+    s_y^2 = \text{Var}(aX + b) = a^2 \text{Var}(X) = a^2 s_x^2.
+    $$
+
+La varianza muestral de los datos transformados es: $$
+\boxed{s_y^2 = a^2 s_x^2}
+$$
+
+------------------------------------------------------------------------
+
+**Ejercicio 7.** Si $E[3X + 10] = 70$, ¿cuál es el valor de $E[X]$?
+
+Para resolver el ejercicio utilizaremos propiedades de la esperanza.
+
+1.  Propiedad de Linealidad:\
+    La esperanza matemática es un operador lineal, lo que implica que para cualquier variable aleatoria $X$ y constantes $a$ y $b$: $$
+    E[aX + b] = aE[X] + b.
+    $$
+
+2.  Aplicar al Problema:\
+    $$
+    E[3X + 10] = 3E[X] + 10.
+    $$ Como dato tenemos que, $E[3X + 10] = 70$, entonces: $$
+    3E[X] + 10 = 70.
+    $$
+
+3.  Despejamos $E[X]$:\
+    Restamos 10 a ambos lados: $$
+    3E[X] = 60.
+    $$ Dividimos entre 3: $$
+    E[X] = 20.
+      $$ $$
+    \boxed{E[X] = 20}
+    $$
+
+------------------------------------------------------------------------
+
+**Ejercicio 8.** Si $\text{Var}(2X + 3) = 16$, ¿cuál es el valor de $\text{SD}(X)$?
+
+Para resolver el ejercicio utilizaremos propiedades de la varianza.
+
+Propiedad 1: Efecto de la Constante Aditiva ($+3$)
+
+$$
+   \text{Var}(X + b) = \text{Var}(X).
+   $$ Por lo tanto: $$
+   \text{Var}(2X + 3) = \text{Var}(2X).
+   $$
+
+Propiedad 2: Efecto de la Constante Multiplicativa ($\times 2$)
+
+$$
+   \text{Var}(aX) = a^2 \text{Var}(X).
+   $$ Aplicando esta propiedad: $$
+   \text{Var}(2X) = 2^2 \text{Var}(X) = 4 \text{Var}(X).
+   $$
+
+Igualamos y despejamos $\text{Var}(X)$:\
+Según el enunciado: $$
+   4 \text{Var}(X) = 16.
+   $$ Dividiendo ambos lados entre 4: $$
+   \text{Var}(X) = 4.
+   $$
+
+Ahora proseguimos a calcular la Desviación Estándar ($\text{SD}(X)$):\
+La desviación estándar es la raíz cuadrada de la varianza: $$
+   \text{SD}(X) = \sqrt{\text{Var}(X)} = \sqrt{4} = 2.
+   $$
+
+$$
+\boxed{\text{SD}(X) = 2}
+$$
+
+------------------------------------------------------------------------
+
+**Ejercicio 9.** Si $X$ y $Y$ son variables aleatorias independientes, ambas con varianza 1, calcule:
+
+(a) $\text{Var}(X + Y)$
+
+(b) $\text{Var}(X - Y)$
+
+Datos: - $\text{Var}(X) = \text{Var}(Y) = 1$ - $X$ y $Y$ son independientes
+
+**Literal a, Varianza de $X + Y$**
+
+Para variables independientes: $$
+\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) = 1 + 1 = 2
+$$
+
+Resultado: $$
+\boxed{\text{Var}(X + Y) = 2}
+$$
+
+**Literal b, Varianza de $X - Y$**
+
+Para variables independientes: $$
+\text{Var}(X - Y) = \text{Var}(X) + \text{Var}(Y) = 1 + 1 = 2
+$$
+
+Resultado: $$
+\boxed{\text{Var}(X - Y) = 2}
+$$
+
+------------------------------------------------------------------------
+
+**Ejercicio 10.** Suponga que $E[X] = \mu$ y $\text{SD}(X) = \sigma$. Sea\
+$$ Y = \frac{X - \mu}{\sigma} $$
+
+Demuestre que:\
+(a) $E[Y] = 0$\
+(b) $\text{Var}(Y) = 1$
+
+#### Literal A: Esperanza de $Y$
+
+Por linealidad de la esperanza:\
+$$
+E[Y] = E\left[\frac{X - \mu}{\sigma}\right] = \frac{1}{\sigma}\left(E[X] - \mu\right) = \frac{1}{\sigma}(\mu - \mu) = 0
+$$
+
+Resultado:\
+$$ \boxed{E[Y] = 0} $$
+
+#### Literal b: Varianza de $Y$
+
+Usando propiedades de la varianza:\
+$$
+\text{Var}(Y) = \text{Var}\left(\frac{X - \mu}{\sigma}\right) = \frac{1}{\sigma^2}\text{Var}(X - \mu) = \frac{1}{\sigma^2}\text{Var}(X) = \frac{\sigma^2}{\sigma^2} = 1
+$$
+
+Resultado:\
+$$ \boxed{\text{Var}(Y) = 1} $$
+
+------------------------------------------------------------------------
+
+## Ejercicios Informáticos
+
+**Ejercicio 1.** El artículo "Hydrogeochemical Characteristics of Groundwater in a Mid-Western Coastal Aquifer System" (S. Jeen, J. Kim y colaboradores, *Geosciences Journal*, 2001:339-348) presenta mediciones de conductividad eléctrica (en µS/cm) para 23 muestras de agua:
+
+```         
+2099  528  2030  1350  1018  384  1499
+1265  375  424  789  810  522  513
+488  200  215  486  257  557  260
+461  500
+```
+
+```{r}
+# Datos
+conductividad = c(2099, 528, 2030, 1350, 1018, 384, 1499,
+                  1265, 375, 424, 789, 810, 522, 513,
+                  488, 200, 215, 486, 257, 557, 260,
+                  461, 500)
+```
+
+**a) Encuentre la media:** `r mean(conductividad)`
+
+**b) Encuentre la desviación estándar:** `r sd(conductividad)`
+
+**c) Encuentre la mediana:** `r median(conductividad)`
+
+**d) Construya una gráfica de puntos:**
+
+```{r dotplot, fig.height=4, fig.cap="Gráfico de puntos de conductividad"}
+stripchart(conductividad, method = "stack", pch = 19, col = "blue",
+           main = "Conductividad eléctrica", xlab = "Valores")
+```
+
+**e) Encuentre la media recortada a 10%:**\
+`r mean(conductividad, trim = 0.1)`
+
+**f) Encuentre el primer cuartil:**\
+Q1 = `r quantile(conductividad, 0.25)`
+
+**g) Encuentre el tercer cuartil:**\
+Q3 = `r quantile(conductividad, 0.75)`
+
+**h) Encuentre el rango intercuartil:**\
+IQR = `r IQR(conductividad)`
+
+**i) Construya un diagrama de caja:**
+
+```{r boxplot, fig.height=4, fig.cap="Diagrama de caja de conductividad"}
+boxplot(conductividad, horizontal = TRUE, col = "lightblue",
+        main = "Diagrama de caja de conductividad")
+```
+
+**j) ¿Cuáles puntos, si los hay, son atípicos?**
+
+```{r}
+box=boxplot(conductividad)
+atipicos=box$out
+atipicos
+```
+
+**k) Sesgo del histograma:**
+
+```{r}
+library(psych)
+coef_asimetria <- psych::skew(conductividad)
+
+interpretacion <- if(abs(coef_asimetria) < 0.5) {
+  "Distribución aproximadamente simétrica (|coef| < 0.5)"
+} else if(coef_asimetria > 0.5) {
+  "Distribución con sesgo positivo (a la izquierda)"
+} else {
+  "Distribución con sesgo negativo (a la derecha)"
+}
+interpretacion
+```
+
+------------------------------------------------------------------------------
+
+**Ejercicio 2.** Cada uno de los 32 estudiantes (divididos en 2 grupos de 16) calculó la circunferencia de una pelota de tenis a simple vista. Los resultados en centímetros son:
+
+a) Construya un histograma para cada grupo.
+
+b) Construya diagramas de caja comparativos para los dos grupos.
+
+c) Usando diagramas de caja, ¿qué diferencias se pueden ver entre los resultados del primero y del segundo grupo?
+
+```{r}
+grupo1 <- c(18.0, 18.0, 18.0, 20.0, 22.0, 22.0, 22.5, 23.0, 
+            24.0, 24.0, 25.0, 25.0, 25.0, 26.0, 26.4)
+grupo2 <- c(15.0, 18.0, 18.0, 19.0, 19.0, 19.0, 19.0, 19.5,
+            20.0, 20.0, 20.0, 20.0, 20.0, 24.0, 25.0)
+```
+
+**Literal a:**
+
+```{r}
+hist(grupo1, main = "Histograma del Grupo 1",xlab="Calculo de la circunferencia (cm)",ylab = "Frecuencias")
+hist(grupo2, main = "Histograma del Grupo 2",xlab="Calculo de la circunferencia (cm)",ylab = "Frecuencias")
+
+```
+
+**Literal b:**
+
+```{r}
+boxplot(grupo1,main='Grupo 1')
+boxplot(grupo2,main='Grupo 2')
+```
+
+**Literal c:**
+Se puede observar que en el grupo 1 la mayoría de los estudiantes concuerdan con la medida de la circunferencia (no existen datos atípicos), a diferencia del grupo 2 en el que sí existen estudiantes con mediciones diferentes al promedio.
+
+------------------------------------------------------------------------
+
+**Ejercicio 3.** Los siguientes valores representan las calificaciones de 32 estudiantes que se presentaron a un examen de Estadística:
+
+```
+55, 70, 80, 75, 90, 80, 60, 100, 95, 70, 75, 85, 80, 80, 70, 95, 100, 80, 85, 70, 85, 90, 80, 75, 85, 70, 90, 60, 80, 70, 85, 80
+```
+
+ 1. Tabla de frecuencias
+
+```{r}
+calificaciones <- c(55, 70, 80, 75, 90, 80, 60, 100, 95, 70, 75, 85, 80, 80, 70, 95, 
+                   100, 80, 85, 70, 85, 90, 80, 75, 85, 70, 90, 60, 80, 70, 85, 80)
+
+histo=hist(calificaciones)
+histo$counts
+barplot(calificaciones)
+```
+
+
+------------------------------------------------------------------------
+
+**Ejercicio 4.** La siguiente es una clasificación de la población de Estados Unidos por edad y sexo (en millones):
+
+```{r}
+datos <- data.frame(
+  Edad = c("≤25 años", ">25 años"),
+  Mujeres = c(48.8, 74.5),
+  Hombres = c(50.4, 66.6)
+)
+knitr::kable(datos, caption = "Población por edad y sexo (millones)")
+```
+
+Definimos:
+- $A$: La persona es hombre
+- $B$: La persona tiene ≤25 años
+
+ Cálculos preliminares:
+```{r}
+total_poblacion <- sum(datos$Mujeres) + sum(datos$Hombres)
+P_A <- sum(datos$Hombres)/total_poblacion
+P_B <- (datos$Mujeres[1] + datos$Hombres[1])/total_poblacion
+P_AnB <- datos$Hombres[1]/total_poblacion
+P_AnBc <- datos$Hombres[2]/total_poblacion
+```
+
+ Solución:
+
+**a) $P(A) \lor P(A^c)$:**  
+```{r}
+cat("P(A) + P(A^c) =", P_A + (1 - P_A), "\n")
+```
+*Resultado:* 1 (por complementariedad)
+
+**b) $P(B) \lor P(B^c)$:**  
+```{r}
+cat("P(B) + P(B^c) =", P_B + (1 - P_B), "\n")
+```
+*Resultado:* 1 (por complementariedad)
+
+**c) $P(A \cap B)$:**  
+$$P(A \cap B) = `r P_AnB`$$
+
+**d) $P(A \cap B^c)$:**  
+$$P(A \cap B^c) = `r P_AnBc`$$
+
+**e) $P(A|B)$:**  
+```{r}
+P_AB <- P_AnB/P_B
+```
+$$P(A|B) = \frac{P(A \cap B)}{P(B)} = `r P_AB`$$
+
+**f) $P(B|A)$:**  
+```{r}
+P_BA <- P_AnB/P_A
+```
+$$P(B|A) = \frac{P(A \cap B)}{P(A)} = `r P_BA`$$
+
+------------------------------------------------------------------------
+
+**Ejercicio 5.** Una compañía de materiales químicos envía cierto disolvente en tambores de diez galones. Sea \(X\) el número de tambores pedidos por un cliente elegido aleatoriamente. Suponga que \(X\) tiene la siguiente función de masa de probabilidad:
+
+\[
+\begin{array}{c|ccccc} 
+x & 1 & 2 & 3 & 4 & 5 \\ \hline 
+p(x) & 0.4 & 0.2 & 0.2 & 0.1 & 0.1
+\end{array}
+\]
+
+a) Determine la media del número de tambores ordenados.
+```{r}
+x=c(1,2,3,4,5)
+fx=c(0.4,0.2,0.2,0.1,0.1)
+mu=sum(x*fx)
+```
+La media es `r mu`.
+
+b) Determine la varianza del número de tambores ordenados.
+
+```{r}
+sigma2=sum((x-mu)^2*fx)
+```
+La varianza es `r sigma2`.
+
+c) Determine la desviación estándar del número de tambores ordenados.
+```{r}
+sigma=sqrt(sigma2)
+
+```
+La desviacion estandar es `r sigma`.
+
+
+d) Sea \(Y\) el número de galones ordenados. Determine la función de masa de probabilidad de \(Y\).
+```{r}
+y=10*x
+fy=fx 
+
+```
+La función de masa de probabilidad es la misma pues Y depende de X
+
+\[
+\begin{array}{c|ccccc} 
+y & 10 & 20 & 30 & 40 & 50 \\ \hline 
+y(x) & 0.4 & 0.2 & 0.2 & 0.1 & 0.1
+\end{array}
+\]
+
+e) Determine la media del número de galones ordenados.
+
+```{r}
+mu_y=sum(y*fy)
+```
+La media es `r mu_y`.
+
+f) Determine la varianza del número de galones ordenados.
+
+```{r}
+sigma2_y=sum((y-mu_y)^2*fy)
+```
+La varianza es `r sigma2_y`.
+
+g) Determine la desviación estándar del número de galones ordenados.
+
+```{r}
+sigma_y=sqrt(sigma2_y)
+
+```
+La desviacion estandar es `r sigma_y`.
+
+---------------------------------------------------------------------------
+
+**Ejercicio 6.** El ejercicio es acerca de variable aleatoria continua, por lo cual no se lo realizó
+
+---------------------------------------------------------------------------
+
+**Ejercicio 7.** Si $X$ es una variable aleatoria binomial con un valor esperado de 4.5 y una varianza de 0.45, encuentre:
+
+ 1. Primero determinamos los parámetros (n, p)
+```{r}
+E_X <- 4.5    # Esperanza
+Var_X <- 0.45 # Varianza
+
+# Resolviendo el sistema:
+# E[X] = n*p = 4.5
+# Var[X] = n*p*(1-p) = 0.45
+p <- 1 - (Var_X / E_X)
+n <- round(E_X / p)  # Redondeamos porque n debe ser entero
+
+# Verificamos
+cat("Parámetros estimados:\nn =", n, "\np =", p, "\n")
+cat("E[X] =", n*p, "(debería ser 4.5)\n")
+cat("Var[X] =", n*p*(1-p), "(debería ser 0.45)\n")
+```
+
+ 2. Solución de los literales
+
+**a) $P\{X = 3\}$:**  
+```{r}
+P_X3 <- dbinom(3, size = n, prob = p)
+```
+$$P(X = 3) = `r P_X3`$$
+
+**b) $P\{X \geq 4\}$:**  
+```{r}
+P_Xge4 <- 1 - pbinom(3, size = n, prob = p)
+```
+$$P(X \geq 4) = 1 - P(X \leq 3) = `r P_Xge4`$$
+
+------------------------------------------------------------------------
+
+**Ejercicio 8.** Si $X$ es una variable aleatoria de Poisson con media 4, calcule:
+
+ Parámetros de la distribución:
+```{r}
+lambda <- 4  # Media de la distribución Poisson
+```
+
+ Solución:
+
+**a) Probabilidad $P\{X = 1\}$:**  
+```{r}
+P_X1 <- dpois(1, lambda)
+```
+$$P(X = 1) = \frac{e^{-\lambda} \lambda^1}{1!} = `r P_X1`$$
+
+**b) Probabilidad $P\{X = 2\}$:**  
+```{r}
+P_X2 <- dpois(2, lambda)
+```
+$$P(X = 2) = \frac{e^{-\lambda} \lambda^2}{2!} = `r P_X2`$$
+
+**c) Probabilidad $P\{X > 2\}$:**  
+```{r}
+P_Xgt2 <- 1 - ppois(2, lambda)
+```
+$$P(X > 2) = 1 - P(X \leq 2) = 1 - \left(\frac{e^{-\lambda} \lambda^0}{0!} + \frac{e^{-\lambda} \lambda^1}{1!} + \frac{e^{-\lambda} \lambda^2}{2!}\right) = `r P_Xgt2`$$
+
+------------------------------------------------------------------------
+
+**Ejercicio 9.** El tiempo de vida de un fusible en cierta aplicación tiene distribución exponencial con media de dos años.
+
+Parámetros iniciales:
+```{r}
+media <- 2  # Media de la distribución exponencial (en años)
+```
+
+Solución:
+
+**a) Valor del parámetro λ:**  
+```{r}
+lambda <- 1/media
+```
+$$\lambda = \frac{1}{\text{media}} = \frac{1}{2} = `r lambda`$$
+
+**b) Mediana del tiempo de vida:**  
+```{r}
+mediana <- qexp(0.5, rate = lambda)
+```
+$$\text{Mediana} = \frac{\ln(2)}{\lambda} = `r mediana` \text{ años}$$
+
+**c) Desviación estándar:**  
+```{r}
+desv_est <- 1/lambda  # En exponencial, SD = media
+```
+$$\sigma = \frac{1}{\lambda} = `r desv_est` \text{ años}$$
+
+**d) Percentil 60:**  
+```{r}
+percentil_60 <- qexp(0.6, rate = lambda)
+```
+$$P_{60} = \frac{-\ln(1-0.6)}{\lambda} = `r percentil_60` \text{ años}$$
+
+**e) Probabilidad de durar más de 5 años:**  
+```{r}
+P_gt5 <- 1 - pexp(5, rate = lambda)
+```
+$$P(X > 5) = e^{-\lambda \cdot 5} = `r P_gt5`$$
+
+**f) Probabilidad de funcionar 2 años más dado que ya funcionó 1 año:**  
+```{r}
+P_cond <- 1 - pexp(2, rate = lambda)  # Propiedad sin memoria
+```
+$$P(X > 3 | X > 1) = P(X > 2) = e^{-\lambda \cdot 2} = `r P_cond`$$
+
+--------------------------------------------------------------------------
+
+**Ejercicio 10.** El ejercicio es acerca de variable aleatoria continua, por lo cual no se lo realizó
+
+---------------------------------------------------------------------------
+
+# Consultas
+
+## TÉCNICAS DE CONTEO
+
+**Regla del Producto**  
+Si un proceso consta de dos etapas con \(n_1\) y \(n_2\) formas de realizarse respectivamente, entonces el total de formas de realizar ambas etapas es:  
+\[ N = n_1 \cdot n_2 \]  
+Esta regla se generaliza a más etapas multiplicando la cantidad de opciones en cada etapa.
+
+*Ejemplo:* Para armar una computadora con 3 tipos de procesadores, 2 tipos de memoria y 4 discos duros, se tienen:  
+\[ N = 3 \cdot 2 \cdot 4 = 24 \text{ combinaciones posibles.} \]
+
+**Permutaciones**  
+Las permutaciones son formas de ordenar elementos.
+
+- Sin repetición:
+\[ P(n) = n! \]
+- De \(r\) elementos de un conjunto de \(n\):
+\[ P(n, r) = \frac{n!}{(n - r)!} \]
+
+*Ejemplo:* ¿Cuántas formas hay de ordenar 3 letras de la palabra "MANGO"?  
+\( P(5,3) = \frac{5!}{2!} = 60 \)
+
+```{r}
+n <- 5
+r <- 3
+permutaciones <- factorial(n) / factorial(n - r)
+permutaciones
+```
+
+
+
+**Combinaciones**  
+Las combinaciones son subconjuntos sin importar el orden.
+
+\[ C(n, r) = \binom{n}{r} = \frac{n!}{r!(n - r)!} \]
+
+*Ejemplo:* Seleccionar 2 estudiantes de un grupo de 5:  
+\( \binom{5}{2} = 10 \) formas.
+
+```{r}
+n <- 5
+r <- 2
+combinaciones <- choose(n, r)
+combinaciones
+```
+
+
+\newpage
+
+## PROPIEDADES DE LA ESPERANZA MATEMÁTICA Y VARIANZA
+
+**Esperanza Matemática** \(E[X]\)  
+Es el valor promedio esperado de una variable aleatoria. Para una variable discreta:
+\[ E[X] = \sum x_i p(x_i) \]
+
+**Varianza** \(Var(X)\)  
+Es una medida de dispersión respecto al valor esperado:
+\[ Var(X) = E[(X - E[X])^2] = E[X^2] - (E[X])^2 \]
+
+**Propiedades Importantes:**
+
+- Linealidad de la esperanza: \( E[aX + b] = aE[X] + b \)
+- Varianza de una constante: \( Var(c) = 0 \)
+- Escalamiento de varianza: \( Var(aX) = a^2 Var(X) \)
+
+*Ejemplo:* Sea \(X\) una variable con \(P(X=1)=0.5\), \(P(X=3)=0.5\)
+
+\[ E[X] = 1 \cdot 0.5 + 3 \cdot 0.5 = 2 \]
+\[ E[X^2] = 1^2 \cdot 0.5 + 3^2 \cdot 0.5 = 0.5 + 4.5 = 5 \]
+\[ Var(X) = 5 - 2^2 = 1 \]
+
+```{r}
+
+P_X_1=0.5
+P_X_3=0.5
+P_X= c(0.5,0.5)
+X=c(1,3)
+E_X= sum(P_X*X)
+E_X
+E_X_CUADRADO= sum(P_X*X^2)
+E_X_CUADRADO
+```
+
+\newpage
+
+## DISTRIBUCIÓN GEOMÉTRICA Y BINOMIAL NEGATIVA
+
+**Distribución Geométrica**  
+Modela el número de intentos hasta el primer éxito en ensayos independientes con probabilidad \(p\).
+
+- Función de probabilidad: \( P(X = k) = (1 - p)^{k - 1}p \)
+- Esperanza: \( \mu = \frac{1}{p} \)
+- Desviación estándar: \( \sigma = \sqrt{\frac{1 - p}{p^2}} \)
+
+*Ejemplo:* Si la probabilidad de éxito es \(p = 0.2\), entonces:
+\[ P(X = 3) = (0.8)^2 (0.2) = 0.128 \]
+
+```{r}
+p <- 0.2
+x <- 0:3
+
+fdp_geom <- dgeom(x, prob = p)
+
+plot(x, fdp_geom, type = "h", lwd = 2,
+     col = "darkgreen", main = "Distribución Geométrica",
+     xlab = "Número de fracasos", ylab = "Probabilidad")
+
+
+```
+
+
+**Distribución Binomial Negativa**  
+Cuenta el número de ensayos hasta el \(r\)-ésimo éxito.
+
+- Función de probabilidad: \( P(X = k) = \binom{k - 1}{r - 1} p^r (1 - p)^{k - r} \)
+- Esperanza: \( \mu = \frac{r}{p} \)
+- Desviación estándar: \( \sigma = \sqrt{\frac{r(1 - p)}{p^2}} \)
+
+*Ejemplo:* Para \(r = 2\), \(p = 0.3\), \(k = 4\):
+\[ P(X = 4) = \binom{3}{1} (0.3)^2 (0.7)^2 = 3 \cdot 0.09 \cdot 0.49 = 0.1323 \]
+```{r}
+r <- 2
+p <- 0.3
+x <- 0:4
+
+fdp_binom_neg <- choose(x + r - 1, r - 1) * p^r * (1 - p)^x
+
+plot(x, fdp_binom_neg, type = "h", lwd = 2,
+     col = "blue", main = "Distribución Binomial Negativa",
+     xlab = "Número de fracasos", ylab = "Probabilidad")
+
+```
+
+
+\newpage
+
+**Referencias**
+
+```{r echo=FALSE, results='asis'}
+knitr::write_bib(c("stats"))
+```
+
+- [1] S. M. Ross, *A First Course in Probability*, 9th ed., Pearson, 2014.  
+- [2] M. H. DeGroot and M. J. Schervish, *Probability and Statistics*, 4th ed., Pearson, 2011.  
+- [3] R. V. Hogg and A. T. Craig, *Introduction to Mathematical Statistics*, 6th ed., Pearson, 2005.  
+- [4] J. K. Blitzstein and J. Hwang, *Introduction to Probability*, Chapman and Hall/CRC, 2014.

@@ -1,0 +1,21 @@
+datos = c(2099, 1265, 488, 461, 528, 375, 200, 500, 2030, 424, 215, 1350, 789, 486, 1018, 810, 257, 384, 522, 557, 1499, 513, 260)
+library(psych)
+describe(datos)
+
+promedio=mean(datos)
+desv_estandar=sd(datos)
+mediana=median(datos)
+stripchart(datos) 
+stripchart(datos, method = "stack", ylim = c(0, 50))
+quantile(datos, p=0.1)
+orden=sort(datos)
+v=c(200,215,257)
+mean(v)
+quantile(datos, p=0.25)
+quantile(datos, p=0.75)
+minimo=min(datos)
+maximo=max(datos)
+RIQ=maximo-minimo
+box=boxplot(datos)
+datos_atipicos=box$out
+hist(datos)

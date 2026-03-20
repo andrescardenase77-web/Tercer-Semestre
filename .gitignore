@@ -1,0 +1,50 @@
+# === Estructura de Datos (Visual Studio / C++) ===
+# Ignorar carpetas de configuración del IDE
+.vs/
+vcpkg/
+.vscode/
+
+# Ignorar carpetas de compilación y binarios
+[Bb]in/
+[Oo]bj/
+Debug/
+Release/
+x64/
+x86/
+
+# Archivos temporales y de depuración de MSVC
+*.pdb
+*.iobj
+*.ipdb
+*.log
+*.tlog
+*.lastbuildstate
+*.idb
+*.exe
+*.dll
+*.user
+*.suo
+*.sln.doccas
+*.db
+*.opendb
+
+# === Estadística (R / Excel) ===
+# Archivos temporales de R
+.Rhistory
+.RData
+.Ruserdata
+.Rapp.history
+.Rproj.user/
+
+# Archivos temporales de Office (Excel/Word)
+# Evita que se suban los archivos "fantasma" que se crean al abrir un documento
+~$*.docx
+~$*.xlsx
+.~lock.*
+
+# === Métodos Numéricos (Matlab) ===
+# Archivos temporales y de caché de Matlab
+*.asv
+*.mex*
+*.mat
+*.slxc

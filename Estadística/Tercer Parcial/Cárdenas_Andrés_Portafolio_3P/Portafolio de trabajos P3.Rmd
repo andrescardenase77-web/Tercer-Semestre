@@ -1,0 +1,3419 @@
+---
+title: "Portafolio de trabajos Parcial 3 - Estadística A0501"
+author: "Cárdenas Erazo Andrés Sebastián"
+date: "2025-08-15"
+output: html_document
+---
+
+```{css style settings, echo = FALSE}
+blockquote {
+    padding: 10px 20px;
+    margin: 0 0 20px;
+    font-size: 14px;
+    border-left: 5px solid #eee;
+}
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Temario de Clases
+
+## --- REGRESIÓN LINEAL SIMPLE ---
+La regresión lineal simple estudia la relación entre una variable dependiente \(Y\) y una variable independiente \(X\).  
+El modelo se define como:
+
+\[
+Y_i = \beta_0 + \beta_1 X_i + \varepsilon_i
+\]
+
+donde:
+- \(\beta_0\): intercepto.
+- \(\beta_1\): pendiente o coeficiente de regresión.
+- \(\varepsilon_i\): término de error aleatorio.
+
+El método más común para estimar los parámetros es el de mínimos cuadrados ordinarios (OLS):
+
+\[
+\hat{\beta}_1 = \frac{\sum_{i=1}^n (X_i - \bar{X})(Y_i - \bar{Y})}{\sum_{i=1}^n (X_i - \bar{X})^2}
+\]
+\[
+\hat{\beta}_0 = \bar{Y} - \hat{\beta}_1 \bar{X}
+\]
+
+### Ejercicio
+
+**Datos de aportes a la asociación de alumnos (Virginia Tech) por la Clase de 1960:**
+
+| y (miles de $) | x (años) | y (miles de $) | x (años) |
+|----------------|----------|----------------|----------|
+| 812.52         | 1        | 2755.00        | 11       |
+| 822.50         | 2        | 4390.50        | 12       |
+| 1211.50        | 3        | 5581.50        | 13       |
+| 1348.00        | 4        | 5548.00        | 14       |
+| 1301.00        | 8        | 6086.00        | 15       |
+| 2567.50        | 9        | 5764.00        | 16       |
+| 2526.50        | 10       | 8903.00        | 17       |
+
+**Instrucciones:**
+a) Ajuste un modelo de regresión lineal del tipo:
+$$\mu_{Y|x} = \beta_0 + \beta_1 x$$
+
+```{r}
+#Ejercicio 12.51
+x=c(1,2,3,4,8,9,10,11,12,13,14,15,16,17)
+y=c(812.52,822.5,1211.5,1348,1301,2567.5,2526.5,2755,4390.5,5581.5,5548,6086,5764,8903)
+n=length(x)
+
+#Medidas descriptivas bidimensionales
+
+vecmed=c(mean(x),mean(y))
+vecmed
+
+#GRAFICO DE DISPERSION
+plot(x,y,main="Grafico de dispersion")
+abline(v = mean(x),col=2)
+abline(h = mean(y),col=2)
+
+#COVARIANZA
+
+Sxy=sum((x-mean(x))*(y-mean(y)))/n
+Sxy
+
+cov(x,y)*(n-1)/n
+
+#como covarianza es Positiva, la relacion entre X e Y es directamente proporcional
+
+
+#####################################
+#Modelos de regresion
+
+Sxx=sum((x-mean(x))*(x-mean(x)))/n
+Sxx
+
+beta_1=Sxy/Sxx
+beta_0=mean(y)-beta_1*mean(x)
+
+beta_0;beta_1
+
+#modelo estimado
+
+plot(x,y)
+abline(a=beta_0,b=beta_1,col=2)
+
+#Proyecciones del modelo
+Proy = beta_0 + beta_1*x
+Proy
+
+points(x,Proy,col=2) #aniade las proyecciones del grafico
+
+resid=y-Proy
+resid #calculamos todos los residuos
+
+promres=mean(resid)
+promres #promedio de los residuos, deberia ser 0 pues distribucion normal
+
+sumResCuadrado=sum((y-Proy)^2)
+sumResCuadrado #suma de residuos cuadrado
+
+hist(resid) #debe salir una campana de gaus pues los residuos (el error)
+#es una v.a con distribucion normal
+
+
+sigma2=sumResCuadrado/(n-2)
+sigma2
+
+
+#INFERENCIA DE LAS BETAS
+#PARA B_0
+err.tip.Beta0=sqrt(sigma2)*sqrt(1/n+(mean(x))^2/(n*Sxx))
+err.tip.Beta0
+
+#Para B_1
+err.tip.Beta1=sqrt(sigma2) / sqrt(Sxx*n)
+err.tip.Beta1
+
+#Estadistico de contraste B_0
+T.test.Beta0=beta_0/err.tip.Beta0
+T.test.Beta0
+
+#P. valor B_0
+p.valor.B0=2*pt(T.test.Beta0,n-2)
+p.valor.B0 #como es mayor a alfa=0.5, el B_0 se anula
+#La interseccion de la recta es nula
+
+
+
+#Estadistico de contraste B_1
+T.test.Beta1=beta_1/err.tip.Beta1
+T.test.Beta1
+
+#P. valor B_1
+p.valor.B1=2*(1-pt(T.test.Beta1,n-2))
+p.valor.B1 #como es menor que 0.5 B1 no se rechaza
+#La pendiente de la recta NO se anula (Y si es funcion de X)
+
+modelo=lm(y ~ x)
+modelo
+summary(modelo)
+
+
+###############
+#Coeficiente de correlacion R^2
+
+SCT=sum((y-mean(y))^2)
+SCT
+
+SCR=sumResCuadrado
+
+R2=1-SCR/SCT
+R2
+
+#################
+#Prueba F
+SCReg=sum((Proy-mean(y))^2)
+SCReg
+
+SCReg+SCR
+SCT#Descomposicion de la variabilidad: SCT=SCReg+SCR
+
+F.test=(SCReg/(2-1)) / (SCR/(n-2))
+F.test
+
+Pvalor.F=1-pf(F.test,2-1,n-2)
+Pvalor.F #muy bajo, se rechaza la H0 de independencia de Y
+#Osea que Y si depende de X
+
+
+#Predicciones del modelo
+x
+y
+#queremos predecir el tiempo medio de corte de una lamina con grosor de 5 cm (no observado)
+x0=5.0
+
+new = data.frame(x=x0)
+
+predict(modelo, new, interval="confidence") #estimacion de la media condicionada
+#esos valores de lwr y upr son LIC LSC de la recta
+
+predict(modelo, new, interval="prediction") #estimacion de la prediccion puntual
+#esos valores de lwr y upr son LIC LSC de la recta considerando el error
+
+y0=beta_0 + beta_1 * x0
+y0 #proyeccion de x0 en el modelo
+
+plot(x,y)
+abline(modelo,col=2)
+
+points(x0,y0,col=2)
+```
+
+
+## --- REGRESIÓN LINEAL MÚLTIPLE ---
+La regresión lineal múltiple extiende el modelo simple para incluir más variables independientes:
+
+\[
+Y_i = \beta_0 + \beta_1 X_{1i} + \beta_2 X_{2i} + \cdots + \beta_p X_{pi} + \varepsilon_i
+\]
+
+El objetivo es estimar simultáneamente los coeficientes \(\beta_j\) que mejor expliquen la variable dependiente.  
+La estimación se realiza mediante la fórmula matricial:
+
+\[
+\hat{\beta} = (X'X)^{-1}X'Y
+\]
+
+### Ejercicio
+
+```{r}
+#Y = tiempo uso maquina (min)
+#X1 = nro unidades producidas
+#X2 = nro de unidades reprocesadas
+# Y = f(X1, X2) = B0 + B1x1 + B2x2
+
+#datos observados
+y=c(40,35,30,20,25) #usaste la maquina 40 min
+x1=c(100,90,80,75,70) #en esos 40 min produciste 100 unidades
+x2=c(35,32,28,20,30) # de esas 100 unidades 35 son reprocesadas
+n=length(y)
+p= 3 #nro de betas
+
+#construir las matrices Y y X (matriz de disenio)
+
+Y=matrix(y,n,1)
+X=matrix(c(rep(1,n),x1,x2), n, p)
+Y;X
+
+#construir el sistema de ecuaciones normales de regresion: A * (BETA) = b
+A=t(X) %*% X  #eso es para que sea producto matricial
+A # A tiene orden p x p
+
+b=t(X) %*% Y
+b #b tiene orden px1
+
+#Beta por MCO se obtiene resolviendo el sistema
+
+Ainv = solve(A)
+Ainv
+
+B.MCO= Ainv %*% b
+B.MCO #betas estimados por MCO
+
+# Modelo de regresion lineal multiple
+# Y = -21.856 + 0.379x1 + 0.7x2 + E
+
+#Modelo de regresion lineal multiple genera un hiperplano de proyeccion en el espacio Rp
+
+y[1]; x1[1]; x2[1] #datos observados
+
+X[1,] %*% B.MCO #proyeccion del modelo de regresion lineal multiple
+
+B.MCO[1][1] + B.MCO[2][1] * x1[1] + B.MCO[3][1] * x2[1] #es lo mismo
+
+#Residuo = Y - Proy Y
+
+y[1] - X[1,] %*% B.MCO
+
+
+#CALCULAR EL VECTOR DE PROYECCIONES Y DE RESIDUOS
+
+Proy = X %*% B.MCO
+Proy
+
+resid=Y-Proy
+resid
+
+plot(1:n, Y)
+points(1:n, Proy, col=2)
+
+#Calcular  el promedio, SCR, varianza del residuo
+prom=mean(resid)
+
+SCR=sum(resid^2)
+SCR
+
+sigma2=SCR/(n-p)
+sigma2
+sigma=sqrt(sigma2)
+sigma
+
+#grados de libertad es n-p
+##############################
+#Funcion automatica lm
+
+modelo=lm(y ~ x1 + x2)
+summary(modelo)
+
+
+####################
+#Inferencia em RLM
+
+cov.beta=sigma2*Ainv
+cov.beta
+
+err.tip.beta=sqrt(diag(cov.beta))
+err.tip.beta
+
+T.test.beta=B.MCO/err.tip.beta
+T.test.beta
+
+P.valor.beta=2*(1-pt(abs(T.test.beta),n-p))
+P.valor.beta
+
+#Como todos los P valores son mayores al 5%, todos los Betas se anulan
+#Posibles causas:
+#Muestra muy pequenia, no se cumplen los supuestos: linealidad, homocedasticidad, normalidad
+#, independecia
+
+SCT=sum((y-mean(y))^2)
+R2=1-SCR/SCT
+R2
+
+R2.aj=1-sigma2/var(y)
+R2.aj #R cuadrado ajustado
+
+##############################
+#Prueba F
+#SCT=SCref+SCR
+
+SCreg=SCT-SCR
+
+F.test=(SCreg/(p-1))/(SCR/(n-p))
+F.test
+
+P.valor.F=1-pf(F.test,p-1,n-p)
+P.valor.F
+#Como el p.valor es menor que 0.05, H0 se rechaza y Y si depende de algun x
+#Esto parece contradecir las pruebas T
+
+
+######################################
+#Comprobacion de los supuestos (solo con lm)
+
+#Linealidad
+library(lmtest)
+reset(modelo)
+#No se puede comprobar linealidad pues muestra es muy pequeña
+
+#Homocedasticidad
+bptest(modelo)
+
+#Como el p valor es alto, se cumple la homocedasticidad
+
+#Independencia
+dwtest(modelo, alternative="two.sided")
+#Como el p.valor es alto, se cumple la independencia
+
+#Normalidad
+shapiro.test(resid)
+#Como P.valor es maypr al 5% si se cumple normalidad
+
+#En conclusion, el modelo RLM no cumple linealidad por muestra pequeña
+#por eso el modelo no es valido
+
+
+###########################
+#Multicolinealidad(Solo en RLM)
+
+#Hay que evitar la multicolinealidad, se debe medir el factor de inflacion de varianza vif
+
+library(car)
+
+vif(modelo)
+#Todos los vif deben ser menores a 5. Si alguna tiene un vif mayor a 5 se debe eliminar del modelo
+
+
+
+###################################################################
+#Sabemos que el modelo no es valido, pero digamos que si
+#PREDICCIONES EN RLM (usando el objeto lm)
+
+#se desea predecir el uso de maquina para x1=95 unidades producidas y x2=25 unidades reprocesadas
+#X1 y X2 deben ser valores dentro del rango de observacion
+#se desea predecir el uso de maquina para x1=92 unidades producidas y x2=27 unidades reprocesadas
+#X1 y X2 deben ser valores dentro del rango de observacion
+
+new=data.frame(x1=c(95,92), x2=c(95,27))
+
+#Estimacion de la media condicionada (rango del hiperplano)
+predict(modelo,newdata = new, interval = "confidence")
+
+#Prediccion puntual (incluyendo el error)
+predict(modelo, newdata = new, interval="prediction")
+
+```
+
+
+## --- ANOVA DE UN FACTOR ---
+El Análisis de Varianza (ANOVA) de un factor se utiliza para comparar las medias de \(k\) grupos independientes.  
+El modelo es:
+
+\[
+Y_{ij} = \mu + \tau_i + \varepsilon_{ij}
+\]
+
+donde:
+- \(\mu\): media general.
+- \(\tau_i\): efecto del i-ésimo tratamiento o grupo.
+- \(\varepsilon_{ij}\): error aleatorio.
+
+Hipótesis:
+
+\[
+H_0: \mu_1 = \mu_2 = \cdots = \mu_k
+\]
+\[
+H_a: \text{Al menos una media es diferente}
+\]
+
+Estadístico F:
+
+\[
+F = \frac{CM_{\text{entre}}}{CM_{\text{dentro}}}
+\]
+
+### Ejercicio
+
+```{r}
+#EJERCICIO 13.23
+y=c(55,55,57,54,54,56,
+    60,61,60,60,60,60,
+    70,72,72,68,77,77,
+    72,72,72,70,68,69,
+    65,66,60,64,65,65)
+
+x=c(rep("0C",6),rep("25C",6),rep("50C",6),rep("75C",6),rep("100C",6))
+x=as.factor(x)
+
+
+##################################
+#Creamos un data frame 
+datos=data.frame(segundos=y, temperatura=x)
+datos
+attach(datos) #carga las variables del data frame en memoria
+
+##################################
+#ANALISIS EXPLORATORIO
+library(psych)
+describeBy(segundos,temperatura)
+plot(temperatura,segundos)
+
+library(PASWR)
+plot.design(segundos~temperatura, data=datos)
+
+mean(segundos) #media global
+
+oneway.plots(segundos,temperatura)
+par(mfrow = c(1,1))
+
+#########################################
+#Analasis de variabilidad
+
+plot(segundos, temperatura)
+abline(v = mean(y), col=2)
+
+#varianza INTRAmuestral es la de cada dato con su media local
+#varianza INTERmuestral es la de cada campana (cada media local) respecto a la media global
+
+##########################################
+#Calculo de promedios
+prom.gral=mean(segundos)
+prom.0=mean(segundos[temperatura=="0C"])
+prom.25=mean(segundos[temperatura=="25C"])
+prom.50=mean(segundos[temperatura=="50C"])
+prom.75=mean(segundos[temperatura=="75C"])
+prom.100=mean(segundos[temperatura=="100C"])
+
+n=length(segundos)
+k=nlevels(x)
+
+plot(segundos,temperatura)
+abline(v=mean(y),col=2)
+points(c(prom.0,prom.100,prom.25,prom.50,prom.75),c(1,2,3,4,5),col=4,pch=8)
+
+#Calcular la variabilidad total
+SCT=sum((segundos-prom.gral)^2) #suma cuadrada total
+gl.T=n-1
+
+MCT=SCT/gl.T
+MCT
+var(segundos)
+
+###############################################
+#Calcular la variabilidad intermuestral
+SCInter= 6*(prom.0-prom.gral)^2 +
+  6*(prom.25-prom.gral)^2 +
+  6*(prom.50-prom.gral)^2+
+  6*(prom.75-prom.gral)^2+
+  6*(prom.100-prom.gral)^2
+SCInter
+
+glInter=k-1
+glInter
+
+MCInter=SCInter/glInter
+MCInter #variabilidad intermuestral
+
+#############################################
+#calcular la variabilidad intramuestral
+vec.prom=c(rep(prom.0,6),rep(prom.25,6),rep(prom.50,6),rep(prom.75,6),rep(prom.100,6))
+vec.prom
+
+SCIntra=sum((segundos-vec.prom)^2)
+SCIntra
+
+glIntra=n-k
+glIntra
+
+MCIntra=SCIntra/glIntra
+MCIntra
+
+#Comprobacion
+SCT
+SCInter + SCIntra
+
+gl.T
+glInter+glIntra
+
+###############################################
+#Prueba F
+F.test=MCInter/MCIntra
+F.test
+
+P.valor=1-pf(F.test,glInter,glIntra)
+P.valor #es menor que 0.5
+
+########################
+#DECISION
+#La hipotesis nula SI se rechaza, almenos una temperatura tiene un promedio de vida util
+#distinta (cual???)
+
+#########################################
+#Funcion automatica: "anova"
+modelo=aov(segundos ~ temperatura)
+summary(modelo)
+
+
+###########################################
+#Comprobacion de supuestos
+#Homocedasticidad: Test de Levene
+#Independencia: Test de Durbin Watson
+#Normalidad: Test de Shapior Wilk (n<50). Lilliefors (si hay mas de 50 residuos)
+#Ojo: en todos los casos, P valor debe ser mayor a alfa
+
+library(car)
+leveneTest(modelo) #homocedasticidad
+#mayor a 0.05 asi que cumple
+
+library(nortest)
+resid=modelo$residuals #calculo de residuos
+shapiro.test(resid) #si se cumple normalidad pq es mayor a 0.05
+#lillie.test(resid) #para n >50
+
+library(lmtest)
+dwtest(modelo, alternative="two.sided")
+#si se cumple la independencia pq es mayor a 0.05
+
+#EL MODELO ANOVA ES VALIDO
+
+
+############################
+#PRUEBAS DE COMPARACION MULTIPLE
+library(asbio)
+pairw.anova(x=temperatura,y=segundos,method="tukey")
+#ESTO TE DICE QUE LA DE 50 Y 75 SON IGUALES, OSEA QUE TODAS LAS DEMAS ERAN DISTINTAS
+
+#es mejor tukey cuando todos los tratamientos se hicieron el mismo numero de veces (disenio equilibrado)
+#Bonferroni= no balanceado, con menos de 4 niveles
+#Scheffe= no balanceado, con 4 o mas niveles
+```
+
+
+## --- PRUEBAS CHI-CUADRADO ---
+La prueba Chi-cuadrado se utiliza para evaluar la independencia entre dos variables categóricas o para verificar el ajuste de un modelo a datos observados.  
+El estadístico se calcula como:
+
+\[
+\chi^2 = \sum_{i=1}^k \frac{(O_i - E_i)^2}{E_i}
+\]
+
+donde:
+- \(O_i\): frecuencia observada.
+- \(E_i\): frecuencia esperada bajo \(H_0\).
+
+### Ejercicio
+
+```{r}
+# Verifique si el genero esta relacionado con la tendencia política
+Tabla <- matrix(c(68,56,32,52,72,20), 2, 3, byrow=TRUE)
+colnames(Tabla)<-c("Izquierda","Derecha","Centro")
+rownames(Tabla)<-c("Mujer","Hombre")
+Tabla
+
+barplot(Tabla,beside=TRUE)
+
+#Hacemos la prueba usando el comando chisq.test
+Test<-chisq.test(Tabla,correct=FALSE)
+Test
+Test$expected
+
+# TEST CHI CUADRADO DE HOMOGENEIDAD
+# Pruebe si la tasa de accidentes es el mismo en los 4 turnos de trabajo
+chisq.test(c(47,52,57,63), p=c(1/4,1/4,1/4,1/4))
+```
+
+
+## --- PRUEBAS NO PARAMÉTRICAS ---
+**1. Prueba de Wilcoxon:**  
+Se utiliza para comparar dos muestras relacionadas.  
+Hipótesis: Las distribuciones son iguales en mediana.  
+Basada en las posiciones (rangos) de las diferencias.
+
+**2. Prueba de Mann-Whitney:**  
+Compara dos muestras independientes.  
+Hipótesis: Las distribuciones son iguales en mediana.  
+Basada en los rangos de todos los datos combinados.
+
+**3. Prueba de Kruskal-Wallis:**  
+Extiende Mann-Whitney para más de dos grupos independientes.  
+Estadístico:
+
+\[
+H = \frac{12}{n(n+1)} \sum_{i=1}^k \frac{R_i^2}{n_i} - 3(n+1)
+\]
+
+donde \(R_i\) es la suma de rangos del grupo \(i\), y \(n_i\) el tamaño de dicho grupo.
+
+### Ejercicio
+
+```{r}
+# SE tiene una muestra de puntaje de encuesta de estado de salud autovalorado 
+# para distintos grupos etnicos
+
+indigenas <- c(78,79,89,79,81,83,95)  
+mestizo <- c( 67, 78, 78, 79,80)          
+afros <- c(95,99,89,87,90,92)        
+otros <- c(78,80,81,78,67,70,71,73)
+kruskal.test(list(indigenas,mestizo,afros,otros))
+# el puntaje mediano del estado de salud autovalorado es distinto entre los grupo etnicos
+
+library(asbio)
+pairwise.wilcox.test(c(indigenas,mestizo,afros,otros),
+                     c(rep(1,7),rep(2,5),rep(3,6),rep(4,8)))
+
+##############################################
+# CONTRASTES DE BONDAD DE AJUSTE
+# Se mide el espacio (en GB) que ocupan varios usuarios de una misma
+# estacion de trabajo
+
+espacio <- c(25, 30, 31, 33, 35, 35, 40, 40, 42, 42, 45, 45, 46, 46, 47, 
+           47, 49, 50, 50, 55)
+
+#estadisticos descriptivos
+media <- mean(espacio)
+desves <- sd(espacio)
+n <- length(espacio)
+n
+
+# test de Normalidad
+#Test de Kolmogorov Smirnoff
+ks.test(espacio,pnorm,mean=40,sd=3) # especificando parametros
+
+#el test ks sirve para cualquier distribucion, el lillie solo pa normalidad
+
+
+#Test de Kolmogorov Smirnoff Lilliefors
+library(nortest)
+lillie.test(espacio)
+
+#Test de shapiro wilks
+shapiro.test(espacio)
+
+#SHAPIRO USA PARA MENOS DE 50 DATOS
+```
+
+# Resolución de Ejercicios Propuestos
+
+## Regresión Lineal Simple
+
+### Ejercicio 11.3
+
+**Se realizó un estudio sobre la cantidad de azúcar convertida, en cierto proceso, a distintas temperaturas. Los datos se codificaron y registraron como sigue:**  
+
+#### Datos  
+
+| Temperatura (x) | Azúcar convertida (y) |  
+|-----------------|-----------------------|  
+| 1.0             | 8.1                   |  
+| 1.1             | 7.8                   |  
+| 1.2             | 8.5                   |  
+| 1.3             | 9.8                   |  
+| 1.4             | 9.5                   |  
+| 1.5             | 8.9                   |  
+| 1.6             | 8.6                   |  
+| 1.7             | 10.2                  |  
+| 1.8             | 9.3                   |  
+| 1.9             | 9.2                   |  
+| 2.0             | 10.5                  |  
+
+#### Instrucciones  
+
+a) Estime la recta de regresión lineal
+
+```{r}
+x=c(1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0)
+y=c(8.1, 7.8, 8.5, 9.8, 9.5, 8.9, 8.6, 10.2, 9.3, 9.2, 10.5)
+n=length(x)
+
+#COVARIANZA
+
+Sxy=sum((x-mean(x))*(y-mean(y)))/n
+Sxy
+
+#como covarianza es Positiva, la relacion entre X e Y es directamente proporcional
+
+
+#####################################
+#Modelo de regresion
+Sxx=sum((x-mean(x))*(x-mean(x)))/n
+
+beta_1=Sxy/Sxx
+beta_0=mean(y)-beta_1*mean(x)
+
+beta_0;beta_1
+
+#Proyecciones del modelo
+Proy = beta_0 + beta_1*x
+
+#Calculo de los residuos
+resid=y-Proy
+resid
+
+sumResCuadrado=sum((y-Proy)^2)
+sumResCuadrado #suma de residuos cuadrado
+
+#Calculo de la varianza
+sigma2=sumResCuadrado/(n-2)
+sigma2
+
+
+#INFERENCIA DE LAS BETAS
+#Error tipico PARA B_0
+err.tip.Beta0=sqrt(sigma2)*sqrt(1/n+(mean(x))^2/(n*Sxx))
+err.tip.Beta0
+
+#Estadistico de contraste B_0
+T.test.Beta0=beta_0/err.tip.Beta0
+T.test.Beta0
+
+#P. valor B_0
+p.valor.B0=2*(1-pt(abs(T.test.Beta0),n-2))
+p.valor.B0 #como es menor a alfa=0.5, el B_0 NO se anula
+
+#Error tipico Para B_1
+err.tip.Beta1=sqrt(sigma2) / sqrt(Sxx*n)
+err.tip.Beta1
+
+#Estadistico de contraste B_1
+T.test.Beta1=beta_1/err.tip.Beta1
+T.test.Beta1
+
+#P. valor B_1
+p.valor.B1=2*(1-pt(abs(T.test.Beta1),n-2))
+p.valor.B1 #como es menor que 0.5 B1 no se rechaza
+#La pendiente de la recta NO se anula (Y si es funcion de X)
+
+
+###############
+#Coeficiente de correlacion R^2
+
+SCT=sum((y-mean(y))^2)
+SCT
+
+SCR=sumResCuadrado
+
+R2=1-SCR/SCT
+R2 #es lejano a 1 de modo que el modelo no se ajusta tan bien a los datos
+
+#################
+#Prueba F
+SCReg=sum((Proy-mean(y))^2)
+SCReg
+
+F.test=(SCReg/(2-1)) / (SCR/(n-2))
+F.test #salio positivo, entonces es 1-pf
+
+Pvalor.F=1-pf(F.test,2-1,n-2)
+Pvalor.F #es menor a alfa = 0.05, entonces se rechaza la idea de que y NO depende de x
+#osea que Y SI depende de X
+
+#grafico del modelo estimado y = 6.41 + 1.81x
+plot(x,y)
+abline(a=beta_0,b=beta_1,col=2)
+points(x,Proy,col=2)
+```
+
+b) Calcule la cantidad media de azúcar convertida que se produce cuando la temperatura registrada es 1.75._  
+
+```{r}
+#Predicciones del modelo
+modelo=lm(y ~ x)
+x0=1.75
+
+new = data.frame(x=x0)
+
+predict(modelo, new, interval="prediction") #estimacion de la prediccion puntual
+#esos valores de lwr y upr son LIC LSC de la recta considerando el error
+
+y0=beta_0 + beta_1 * x0
+y0 #proyeccion de x0 en el modelo
+
+plot(x,y)
+abline(modelo,col=2)
+
+points(x0,y0,col=2)
+```
+
+_c) Grafique los residuos contra la temperatura. Comente el resultado.-
+
+```{r}
+resid=y-Proy
+plot(y,resid,xlab = "Temperatura", 
+     ylab = "Residuos",
+     main = "Grafico de Residuos vs Temperatura")
+```
+
+El gráfico muestra que los residuos se distribuyen de forma aleatoria sin patrones , lo que sugiere que el modelo de regresión lineal es apropiado para estos datos.
+
+### Ejercicio 11.5
+
+**Se registraron las cantidades de un compuesto químico, $y$, que se disolvía en 100 gramos de agua a distintas temperaturas:**
+
+#### Datos  
+
+| Temperatura (°C) | Gramos disueltos (repeticiones) |
+|------------------|---------------------------------|
+| 0                | 8, 6, 8                         |
+| 15               | 12, 10, 14                      |
+| 30               | 25, 21, 24                      |
+| 45               | 31, 33, 28                      |
+| 60               | 44, 39, 42                      |
+| 75               | 48, 51, 44                      |
+
+#### Instrucciones  
+
+_a) Encuentre la ecuación de la recta de regresión._  
+
+```{r}
+x=c(rep(0,3),rep(15,3),rep(30,3),rep(45,3),rep(60,3),rep(75,3))
+y=c(8, 6, 8, 12, 10, 14, 25, 21, 24, 31, 33, 28, 44, 39, 42, 48, 51, 44)
+n=length(x)
+
+#COVARIANZA
+
+Sxy=sum((x-mean(x))*(y-mean(y)))/n
+Sxy
+
+#como covarianza es Positiva, la relacion entre X e Y es directamente proporcional
+
+
+#####################################
+#Modelo de regresion
+Sxx=sum((x-mean(x))*(x-mean(x)))/n
+
+beta_1=Sxy/Sxx
+beta_0=mean(y)-beta_1*mean(x)
+
+beta_0;beta_1
+
+#Proyecciones del modelo
+Proy = beta_0 + beta_1*x
+Proy
+
+#Calculo de los residuos
+resid=y-Proy
+resid
+
+sumResCuadrado=sum((y-Proy)^2)
+sumResCuadrado #suma de residuos cuadrado
+
+#Calculo de la varianza
+sigma2=sumResCuadrado/(n-2)
+sigma2
+
+
+#INFERENCIA DE LAS BETAS
+#Error tipico PARA B_0
+err.tip.Beta0=sqrt(sigma2)*sqrt(1/n+(mean(x))^2/(n*Sxx))
+err.tip.Beta0
+
+#Estadistico de contraste B_0
+T.test.Beta0=beta_0/err.tip.Beta0
+T.test.Beta0
+
+#P. valor B_0
+p.valor.B0=2*(1-pt(abs(T.test.Beta0),n-2))
+p.valor.B0 #como es menor a alfa=0.5, el B_0 NO se anula
+
+#Error tipico Para B_1
+err.tip.Beta1=sqrt(sigma2) / sqrt(Sxx*n)
+err.tip.Beta1
+
+#Estadistico de contraste B_1
+T.test.Beta1=beta_1/err.tip.Beta1
+T.test.Beta1
+
+#P. valor B_1
+p.valor.B1=2*(1-pt(abs(T.test.Beta1),n-2))
+p.valor.B1 #como es menor que 0.5 B1 no se rechaza
+#La pendiente de la recta NO se anula (Y si es funcion de X)
+
+
+###############
+#Coeficiente de correlacion R^2
+
+SCT=sum((y-mean(y))^2)
+SCT
+
+SCR=sumResCuadrado
+
+R2=1-SCR/SCT
+R2 #es cercano a 1 de modo que el modelo si se ajusta tan bien a los datos
+
+#################
+#Prueba F
+SCReg=sum((Proy-mean(y))^2)
+SCReg
+
+F.test=(SCReg/(2-1)) / (SCR/(n-2))
+F.test #salio positivo, entonces es 1-pf
+
+Pvalor.F=1-pf(F.test,2-1,n-2)
+Pvalor.F #es menor a alfa = 0.05, entonces se rechaza la idea de que y NO depende de x
+#osea que Y SI depende de X
+
+#grafico del modelo estimado y = 5.83 + 0.57x
+plot(x,y)
+abline(a=beta_0,b=beta_1,col=2)
+points(x,Proy,col=2)
+```
+
+_b) Grafique la recta en un diagrama de dispersión._ 
+
+```{r}
+# Crear diagrama de dispersión con recta de regresión
+plot(x, y, 
+     main = "Diagrama de dispersion con recta de regresion",
+     xlab = "Temperatura (°C)",
+     ylab = "Gramos disueltos",
+     pch = 19, col = "blue",
+     xlim = c(0, 80), ylim = c(0, 55))
+
+# Añadir recta de regresión
+abline(a = beta_0, b = beta_1, col = "red", lwd = 2)
+```
+
+_c) Estime la cantidad de producto químico que se disolverá en 100 gramos de agua a 50 °C._ 
+
+```{r}
+#Predicciones del modelo
+modelo=lm(y ~ x)
+x0=50
+
+new = data.frame(x=x0)
+
+predict(modelo, new, interval="prediction") #estimacion de la prediccion puntual
+#esos valores de lwr y upr son LIC LSC de la recta considerando el error
+
+y0=beta_0 + beta_1 * x0
+y0 #proyeccion de x0 en el modelo
+
+plot(x,y)
+abline(modelo,col=2)
+
+points(x0,y0,col=2)
+```
+
+### Ejercicio 11.7
+
+**Un comerciante al detalle realizó un estudio para determinar la relación que hay entre los gastos de la publicidad semanal y las ventas. Registró los datos siguientes:**
+
+#### Datos  
+
+| Costos de publicidad ($) | Ventas ($) |
+|-------------------------|------------|
+| 40                      | 385        |
+| 20                      | 400        |
+| 25                      | 395        |
+| 20                      | 365        |
+| 30                      | 475        |
+| 50                      | 440        |
+| 40                      | 490        |
+| 20                      | 420        |
+| 50                      | 560        |
+| 40                      | 525        |
+| 25                      | 480        |
+| 50                      | 510        |
+
+#### Instrucciones  
+
+a) Diagrama de dispersión
+
+```{r}
+x = c(40, 20, 25, 20, 30, 50, 40, 20, 50, 40, 25, 50)
+y = c(385, 400, 395, 365, 475, 440, 490, 420, 560, 525, 480, 510)
+n = length(x)
+
+#COVARIANZA
+
+Sxy=sum((x-mean(x))*(y-mean(y)))/n
+Sxy
+
+#como covarianza es Positiva, la relacion entre X e Y es directamente proporcional
+
+
+#####################################
+#Modelo de regresion
+Sxx=sum((x-mean(x))*(x-mean(x)))/n
+
+beta_1=Sxy/Sxx
+beta_0=mean(y)-beta_1*mean(x)
+
+beta_0;beta_1
+
+#Proyecciones del modelo
+Proy = beta_0 + beta_1*x
+Proy
+
+#Calculo de los residuos
+resid=y-Proy
+resid
+
+sumResCuadrado=sum((y-Proy)^2)
+sumResCuadrado #suma de residuos cuadrado
+
+#Calculo de la varianza
+sigma2=sumResCuadrado/(n-2)
+sigma2
+
+
+#INFERENCIA DE LAS BETAS
+#Error tipico PARA B_0
+err.tip.Beta0=sqrt(sigma2)*sqrt(1/n+(mean(x))^2/(n*Sxx))
+err.tip.Beta0
+
+#Estadistico de contraste B_0
+T.test.Beta0=beta_0/err.tip.Beta0
+T.test.Beta0
+
+#P. valor B_0
+p.valor.B0=2*(1-pt(abs(T.test.Beta0),n-2))
+p.valor.B0 #como es menor a alfa=0.5, el B_0 NO se anula
+
+#Error tipico Para B_1
+err.tip.Beta1=sqrt(sigma2) / sqrt(Sxx*n)
+err.tip.Beta1
+
+#Estadistico de contraste B_1
+T.test.Beta1=beta_1/err.tip.Beta1
+T.test.Beta1
+
+#P. valor B_1
+p.valor.B1=2*(1-pt(abs(T.test.Beta1),n-2))
+p.valor.B1 #como es menor que 0.5 B1 no se rechaza
+#La pendiente de la recta NO se anula (Y si es funcion de X)
+
+
+###############
+#Coeficiente de correlacion R^2
+
+SCT=sum((y-mean(y))^2)
+SCT
+
+SCR=sumResCuadrado
+
+R2=1-SCR/SCT
+R2 #es lejano a 1 de modo que el modelo no se ajusta tan bien a los datos
+
+#################
+#Prueba F
+SCReg=sum((Proy-mean(y))^2)
+SCReg
+
+F.test=(SCReg/(2-1)) / (SCR/(n-2))
+F.test #salio positivo, entonces es 1-pf
+
+Pvalor.F=1-pf(F.test,2-1,n-2)
+Pvalor.F #es menor a alfa = 0.05, entonces se rechaza la idea de que y NO depende de x
+#osea que Y SI depende de X
+
+plot(x, y, main = "Diagrama de dispersion: Publicidad vs Ventas",
+     xlab = "Costos de publicidad ($)", ylab = "Ventas ($)",
+     pch = 19, col = "blue")
+```
+
+b) Ecuación de regresión
+
+```{r}
+# Cálculo de covarianza
+Sxy = sum((x-mean(x))*(y-mean(y)))/n
+Sxy
+
+# Cálculo de coeficientes
+Sxx = sum((x-mean(x))^2)/n
+
+beta_1 = Sxy/Sxx
+beta_0 = mean(y) - beta_1*mean(x)
+
+beta_0; beta_1
+
+# Gráfico con recta de regresión
+plot(x, y, main = "Regresion lineal: Publicidad vs Ventas",
+     xlab = "Costos de publicidad ($)", ylab = "Ventas ($)",
+     pch = 19, col = "blue")
+abline(a = beta_0, b = beta_1, col = "red", lwd = 2)
+```
+
+c) Estimación para $35 de publicidad
+
+```{r}
+modelo = lm(y ~ x)
+x0 = 35
+
+new = data.frame(x = x0)
+
+predict(modelo, new, interval = "prediction")
+
+y0 = beta_0 + beta_1 * x0
+y0
+
+# Gráfico con predicción
+plot(x, y, main = "Prediccion para $35 de publicidad",
+     xlab = "Costos de publicidad ($)", ylab = "Ventas ($)",
+     pch = 19, col = "blue")
+abline(modelo, col = "red")
+points(x0, y0, col = "red", pch = 19, cex = 1.5)
+```
+
+d) Gráfico de residuos
+
+```{r}
+Proy = beta_0 + beta_1*x
+resid = y - Proy
+
+plot(x, resid, main = "Grafico de Residuos",
+     xlab = "Costos de publicidad ($)", ylab = "Residuos",
+     pch = 19, col = "blue")
+abline(h = 0, col = "red")
+```
+
+El gráfico muestra que los residuos se distribuyen de forma aleatoria alrededor del cero sin patrones sistemáticos evidentes, lo que sugiere que el modelo de regresión lineal es apropiado para estos datos. No se observa heterocedasticidad (la variabilidad de los residuos parece constante a lo largo del rango de costos de publicidad). Hay algunos puntos que podrían considerarse outliers potenciales que merecerían mayor investigación.
+
+### Ejercicio 11.9
+
+**Un estudio sobre la cantidad de lluvia y la de contaminacion removida del aire produjo los siguientes datos:**
+
+#### Datos  
+
+| Cantidad de lluvia diaria, x (0.01 cm) | Particulas removidas, y (µg/m³) |
+|----------------------------------------|---------------------------------|
+| 4.3                                    | 126                             |
+| 4.5                                    | 121                             |
+| 5.9                                    | 116                             |
+| 5.6                                    | 118                             |
+| 6.1                                    | 114                             |
+| 5.2                                    | 118                             |
+| 3.8                                    | 132                             |
+| 2.1                                    | 141                             |
+| 7.5                                    | 108                             |
+
+#### Instrucciones  
+
+a) Obtenga la ecuacion de la recta de regresion para pronosticar las particulas removidas, a partir de la cantidad de lluvia diaria.
+
+```{r}
+x = c(4.3, 4.5, 5.9, 5.6, 6.1, 5.2, 3.8, 2.1, 7.5)
+y = c(126, 121, 116, 118, 114, 118, 132, 141, 108)
+n = length(x)
+
+#COVARIANZA
+
+Sxy=sum((x-mean(x))*(y-mean(y)))/n
+Sxy
+
+#como covarianza es Positiva, la relacion entre X e Y es directamente proporcional
+
+
+#####################################
+#Modelo de regresion
+Sxx=sum((x-mean(x))*(x-mean(x)))/n
+
+beta_1=Sxy/Sxx
+beta_0=mean(y)-beta_1*mean(x)
+
+beta_0;beta_1
+
+#Proyecciones del modelo
+Proy = beta_0 + beta_1*x
+Proy
+
+#Calculo de los residuos
+resid=y-Proy
+resid
+
+sumResCuadrado=sum((y-Proy)^2)
+sumResCuadrado #suma de residuos cuadrado
+
+#Calculo de la varianza
+sigma2=sumResCuadrado/(n-2)
+sigma2
+
+
+#INFERENCIA DE LAS BETAS
+#Error tipico PARA B_0
+err.tip.Beta0=sqrt(sigma2)*sqrt(1/n+(mean(x))^2/(n*Sxx))
+err.tip.Beta0
+
+#Estadistico de contraste B_0
+T.test.Beta0=beta_0/err.tip.Beta0
+T.test.Beta0
+
+#P. valor B_0
+p.valor.B0=2*(1-pt(abs(T.test.Beta0),n-2))
+p.valor.B0 #como es menor a alfa=0.5, el B_0 NO se anula
+
+#Error tipico Para B_1
+err.tip.Beta1=sqrt(sigma2) / sqrt(Sxx*n)
+err.tip.Beta1
+
+#Estadistico de contraste B_1
+T.test.Beta1=beta_1/err.tip.Beta1
+T.test.Beta1
+
+#P. valor B_1
+p.valor.B1=2*(1-pt(abs(T.test.Beta1),n-2))
+p.valor.B1 #como es menor que 0.5 B1 no se rechaza
+#La pendiente de la recta NO se anula (Y si es funcion de X)
+
+
+###############
+#Coeficiente de correlacion R^2
+
+SCT=sum((y-mean(y))^2)
+SCT
+
+SCR=sumResCuadrado
+
+R2=1-SCR/SCT
+R2 #es cercano a 1 de modo que el modelo si se ajusta tan bien a los datos
+
+#################
+#Prueba F
+SCReg=sum((Proy-mean(y))^2)
+SCReg
+
+F.test=(SCReg/(2-1)) / (SCR/(n-2))
+F.test #salio positivo, entonces es 1-pf
+
+Pvalor.F=1-pf(F.test,2-1,n-2)
+Pvalor.F #es menor a alfa = 0.05, entonces se rechaza la idea de que y NO depende de x
+#osea que Y SI depende de X
+
+#grafico del modelo estimado
+plot(x,y, main = "Regresion: Lluvia vs Particulas removidas",
+     xlab = "Lluvia diaria (0.01 cm)", ylab = "Particulas removidas (µg/m³)")
+abline(a=beta_0,b=beta_1,col=2)
+points(x,Proy,col=2)
+```
+
+b) Estime la cantidad de particulas removidas cuando la lluvia diaria es x = 4.8 unidades.
+
+```{r}
+#Predicciones del modelo
+modelo=lm(y ~ x)
+x0=4.8
+
+new = data.frame(x=x0)
+
+predict(modelo, new, interval="prediction")
+
+y0=beta_0 + beta_1 * x0
+y0
+
+#Grafico con prediccion
+plot(x,y, main = "Prediccion para x = 4.8 unidades",
+     xlab = "Lluvia diaria (0.01 cm)", ylab = "Particulas removidas (µg/m³)")
+abline(modelo,col=2)
+points(x0,y0,col=2,pch=19,cex=1.5)
+```
+
+c) Grafico de residuos
+
+```{r}
+resid=y-Proy
+plot(x,resid,xlab = "Lluvia diaria (0.01 cm)", 
+     ylab = "Residuos",
+     main = "Grafico de Residuos")
+abline(h=0,col=2)
+```
+
+El grafico muestra que los residuos se distribuyen de forma aleatoria alrededor del cero, lo que sugiere que el modelo de regresion lineal es apropiado para estos datos. La relacion inversa (covarianza negativa) indica que a mayor cantidad de lluvia, menor cantidad de particulas permanecen en el aire.
+
+### Ejercicio 11.11
+
+**El empuje de un motor (y) es funcion de la temperatura de escape (x) en °F, cuando otras variables de importancia se mantienen constantes. Considere los siguientes datos.**
+
+#### Datos  
+
+| Empuje (y) | Temperatura (x) °F | Empuje (y) | Temperatura (x) °F |
+|------------|--------------------|------------|--------------------|
+| 4300       | 1760               | 4010       | 1665               |
+| 4650       | 1652               | 3810       | 1550               |
+| 3200       | 1485               | 4500       | 1700               |
+| 3150       | 1390               | 3008       | 1270               |
+| 4950       | 1820               |            |                    |
+
+#### Instrucciones  
+
+a) Grafique los datos.
+
+```{r}
+x = c(1760, 1652, 1485, 1390, 1820, 1665, 1550, 1700, 1270)
+y = c(4300, 4650, 3200, 3150, 4950, 4010, 3810, 4500, 3008)
+n = length(x)
+
+#COVARIANZA
+
+Sxy=sum((x-mean(x))*(y-mean(y)))/n
+Sxy
+
+#como covarianza es Positiva, la relacion entre X e Y es directamente proporcional
+
+
+#####################################
+#Modelo de regresion
+Sxx=sum((x-mean(x))*(x-mean(x)))/n
+
+beta_1=Sxy/Sxx
+beta_0=mean(y)-beta_1*mean(x)
+
+beta_0;beta_1
+
+#Proyecciones del modelo
+Proy = beta_0 + beta_1*x
+Proy
+
+#Calculo de los residuos
+resid=y-Proy
+resid
+
+sumResCuadrado=sum((y-Proy)^2)
+sumResCuadrado #suma de residuos cuadrado
+
+#Calculo de la varianza
+sigma2=sumResCuadrado/(n-2)
+sigma2
+
+
+#INFERENCIA DE LAS BETAS
+#Error tipico PARA B_0
+err.tip.Beta0=sqrt(sigma2)*sqrt(1/n+(mean(x))^2/(n*Sxx))
+err.tip.Beta0
+
+#Estadistico de contraste B_0
+T.test.Beta0=beta_0/err.tip.Beta0
+T.test.Beta0
+
+#P. valor B_0
+p.valor.B0=2*(1-pt(abs(T.test.Beta0),n-2))
+p.valor.B0 #como es mayor a alfa=0.5, el B_0 SI se anula
+
+#Error tipico Para B_1
+err.tip.Beta1=sqrt(sigma2) / sqrt(Sxx*n)
+err.tip.Beta1
+
+#Estadistico de contraste B_1
+T.test.Beta1=beta_1/err.tip.Beta1
+T.test.Beta1
+
+#P. valor B_1
+p.valor.B1=2*(1-pt(abs(T.test.Beta1),n-2))
+p.valor.B1 #como es menor que 0.5 B1 no se rechaza
+#La pendiente de la recta NO se anula (Y si es funcion de X)
+
+
+###############
+#Coeficiente de correlacion R^2
+
+SCT=sum((y-mean(y))^2)
+SCT
+
+SCR=sumResCuadrado
+
+R2=1-SCR/SCT
+R2 #es cercano a 1 de modo que el modelo si se ajusta tan bien a los datos
+
+#################
+#Prueba F
+SCReg=sum((Proy-mean(y))^2)
+SCReg
+
+F.test=(SCReg/(2-1)) / (SCR/(n-2))
+F.test #salio positivo, entonces es 1-pf
+
+Pvalor.F=1-pf(F.test,2-1,n-2)
+Pvalor.F #es menor a alfa = 0.05, entonces se rechaza la idea de que y NO depende de x
+#osea que Y SI depende de X
+
+plot(x, y, main = "Datos: Temperatura vs Empuje",
+     xlab = "Temperatura de escape (°F)", 
+     ylab = "Empuje del motor",
+     pch = 19)
+```
+
+b) Ajuste una recta de regresion simple a los datos y grafiquela a traves de ellos.
+
+```{r}
+#COVARIANZA
+Sxy = sum((x-mean(x))*(y-mean(y)))/n
+Sxy
+
+#MODELO DE REGRESION
+Sxx = sum((x-mean(x))^2)/n
+
+beta_1 = Sxy/Sxx
+beta_0 = mean(y)-beta_1*mean(x)
+
+beta_0; beta_1
+
+#Grafico con recta de regresion
+plot(x, y, main = "Regresion: Temperatura vs Empuje",
+     xlab = "Temperatura de escape (°F)", 
+     ylab = "Empuje del motor",
+     pch = 19)
+abline(a = beta_0, b = beta_1, col = 2, lwd = 2)
+
+#Proyecciones
+Proy = beta_0 + beta_1*x
+points(x, Proy, col = 2, pch = 4)
+```
+
+## Regresión Lineal Multiple
+
+### Ejercicio 12.3
+
+**Se efectuo un conjunto de ensayos experimentales para determinar una forma de predecir el tiempo de coccion y a diferentes niveles del ancho de horno x1 y temperaturas de la chimenea x2. Los siguientes son los datos registrados:**
+
+#### Datos
+
+| Tiempo de cocción (y) | Ancho de horno (x₁) | Temperatura chimenea (x₂) |
+|-----------------------|---------------------|--------------------------|
+| 6.40                  | 1.32                | 1.15                     |
+| 15.05                 | 2.69                | 3.40                     |
+| 18.75                 | 3.56                | 4.10                     |
+| 30.25                 | 4.41                | 8.75                     |
+| 44.85                 | 5.35                | 14.82                    |
+| 48.94                 | 6.20                | 15.15                    |
+| 51.55                 | 7.12                | 15.32                    |
+| 61.50                 | 8.87                | 18.18                    |
+| 100.44                | 9.80                | 35.19                    |
+| 111.42                | 10.65               | 40.40                    |
+
+#### Instrucción
+
+Estime la ecuación de regresión lineal múltiple.
+
+```{r}
+y = c(6.40, 15.05, 18.75, 30.25, 44.85, 48.94, 51.55, 61.50, 100.44, 111.42)
+x1 = c(1.32, 2.69, 3.56, 4.41, 5.35, 6.20, 7.12, 8.87, 9.80, 10.65)
+x2 = c(1.15, 3.40, 4.10, 8.75, 14.82, 15.15, 15.32, 18.18, 35.19, 40.40)
+n=length(y)
+p= 3 #nro de betas
+
+#construir las matrices Y y X (matriz de disenio)
+
+Y=matrix(y,n,1)
+X=matrix(c(rep(1,n),x1,x2), n, p)
+Y;X
+
+#construir el sistema de ecuaciones normales de regresion: A * (BETA) = b
+A=t(X) %*% X
+A
+
+b=t(X) %*% Y
+b
+
+#Beta por MCO se obtiene resolviendo el sistema
+
+Ainv = solve(A)
+Ainv
+
+B.MCO= Ainv %*% b
+B.MCO #betas estimados por MCO
+
+
+#CALCULAR EL VECTOR DE PROYECCIONES Y DE RESIDUOS
+
+Proy = X %*% B.MCO
+Proy
+
+resid=Y-Proy
+resid
+
+
+#Calcular  el promedio, SCR, varianza del residuo
+prom=mean(resid)
+
+SCR=sum(resid^2)
+SCR
+
+sigma2=SCR/(n-p)
+sigma2
+sigma=sqrt(sigma2)
+sigma
+gl=n-p #grados de libertad
+##############################
+
+
+####################
+#Inferencia en RLM
+
+cov.beta=sigma2*Ainv
+cov.beta
+
+err.tip.beta=sqrt(diag(cov.beta))
+err.tip.beta
+
+T.test.beta=B.MCO/err.tip.beta
+T.test.beta
+
+P.valor.beta=2*(1-pt(abs(T.test.beta),n-p))
+P.valor.beta
+
+#Como todos los P valores son menores al 0.05, ninguno de los Betas se anulan
+
+SCT=sum((y-mean(y))^2)
+R2=1-SCR/SCT
+R2
+
+R2.aj=1-sigma2/var(y)
+R2.aj #R cuadrado ajustado
+
+##############################
+#Prueba F
+
+SCreg=SCT-SCR
+
+F.test=(SCreg/(p-1))/(SCR/(n-p))
+F.test #como es positivo 1-pf
+
+P.valor.F=1-pf(F.test,p-1,n-p)
+P.valor.F
+#Como el p.valor es menor que 0.05, H0 se rechaza y Y si depende de algun x
+
+B.MCO
+#EL Modelo de regresion sera: y = 0.58 + 2.71x_1 + 2.05x_2
+```
+
+### Ejercicio 12.5
+
+**a) Ajuste una ecuación de regresión múltiple de la forma μ<sub>Y|x</sub> = β<sub>0</sub> + β<sub>1</sub>x + β<sub>2</sub>x<sup>2</sup> a los datos del ejemplo anterior.**
+
+
+```{r}
+y = c(6.40, 15.05, 18.75, 30.25, 44.85, 48.94, 51.55, 61.50, 100.44, 111.42)
+x1 = c(1.32, 2.69, 3.56, 4.41, 5.35, 6.20, 7.12, 8.87, 9.80, 10.65)
+x2 = c(1.15, 3.40, 4.10, 8.75, 14.82, 15.15, 15.32, 18.18, 35.19, 40.40)
+x2=x2^2
+n=length(y)
+p= 3 #nro de betas
+
+#construir las matrices Y y X (matriz de disenio)
+
+Y=matrix(y,n,1)
+X=matrix(c(rep(1,n),x1,x2), n, p)
+Y;X
+
+#construir el sistema de ecuaciones normales de regresion: A * (BETA) = b
+A=t(X) %*% X
+A
+
+b=t(X) %*% Y
+b
+
+#Beta por MCO se obtiene resolviendo el sistema
+
+Ainv = solve(A)
+Ainv
+
+B.MCO= Ainv %*% b
+B.MCO #betas estimados por MCO
+
+
+#CALCULAR EL VECTOR DE PROYECCIONES Y DE RESIDUOS
+
+Proy = X %*% B.MCO
+Proy
+
+resid=Y-Proy
+resid
+
+
+#Calcular  el promedio, SCR, varianza del residuo
+prom=mean(resid)
+
+SCR=sum(resid^2)
+SCR
+
+sigma2=SCR/(n-p)
+sigma2
+sigma=sqrt(sigma2)
+sigma
+gl=n-p #grados de libertad
+##############################
+
+
+####################
+#Inferencia en RLM
+
+cov.beta=sigma2*Ainv
+cov.beta
+
+err.tip.beta=sqrt(diag(cov.beta))
+err.tip.beta
+
+T.test.beta=B.MCO/err.tip.beta
+T.test.beta
+
+P.valor.beta=2*(1-pt(abs(T.test.beta),n-p))
+P.valor.beta
+
+#Como todos los P valores son menores al 0.05, excepto el primero, B_0 se anula
+
+SCT=sum((y-mean(y))^2)
+R2=1-SCR/SCT
+R2
+
+R2.aj=1-sigma2/var(y)
+R2.aj #R cuadrado ajustado
+
+##############################
+#Prueba F
+
+SCreg=SCT-SCR
+
+F.test=(SCreg/(p-1))/(SCR/(n-p))
+F.test #como es positivo 1-pf
+
+P.valor.F=1-pf(F.test,p-1,n-p)
+P.valor.F
+#Como el p.valor es menor que 0.05, H0 se rechaza y Y si depende de algun x
+
+B.MCO
+#EL Modelo de regresion sera: y = 6.52x_1 + 0.03x_2^2
+```
+
+### Ejercicio 12.7
+
+**Se efectuó un experimento con la finalidad de determinar si el flujo sanguíneo cerebral de los seres humanos podía predecirse a partir de la tensión arterial del oxígeno (milímetros de mercurio). En el estudio se utilizaron 15 pacientes y se observaron los siguientes datos:**
+
+#### Datos
+
+| Flujo sanguíneo (y) | Tensión arterial oxígeno (x) |
+|---------------------|-----------------------------|
+| 84.33               | 603.40                      |
+| 87.80               | 582.50                      |
+| 82.20               | 556.20                      |
+| 78.21               | 594.60                      |
+| 78.44               | 558.90                      |
+| 80.01               | 575.20                      |
+| 83.53               | 580.10                      |
+| 79.46               | 451.20                      |
+| 75.22               | 404.00                      |
+| 76.58               | 484.00                      |
+| 77.90               | 452.40                      |
+| 78.80               | 448.40                      |
+| 80.67               | 334.80                      |
+| 86.60               | 320.30                      |
+| 78.20               | 350.30                      |
+
+#### Instrucciones
+
+**Estime la ecuación de regresión cuadrática μ<sub>Y|x</sub> = β<sub>0</sub> + β<sub>1</sub>x + β<sub>2</sub>x<sup>2</sup>**
+
+```{r}
+y = c(84.33, 87.80, 82.20, 78.21, 78.44, 80.01, 83.53, 79.46, 75.22, 76.58, 77.90, 78.80, 80.67, 86.60, 78.20)
+x = c(603.40, 582.50, 556.20, 594.60, 558.90, 575.20, 580.10, 451.20, 404.00, 484.00, 452.40, 448.40, 334.80, 320.30, 350.30)
+x2 = x^2
+n = length(y)
+p = 3
+
+# Matrices para el modelo
+Y = matrix(y, n, 1)
+X = matrix(c(rep(1,n), x, x2), n, p)
+
+# Sistema de ecuaciones
+A = t(X) %*% X
+b = t(X) %*% Y
+
+# Solución
+Ainv = solve(A)
+B.MCO = Ainv %*% b
+B.MCO
+
+# Proyecciones y residuos
+Proy = X %*% B.MCO
+resid = Y - Proy
+
+# Varianza residual
+SCR = sum(resid^2)
+sigma2 = SCR/(n-p)
+
+# Inferencia
+cov.beta = sigma2*Ainv
+err.tip.beta = sqrt(diag(cov.beta))
+T.test.beta = B.MCO/err.tip.beta
+P.valor.beta = 2*(1-pt(abs(T.test.beta),n-p))
+P.valor.beta #como todas son menores a 0.05, ningun beta se anula
+
+# Bondad de ajuste
+SCT = sum((y-mean(y))^2)
+R2 = 1-SCR/SCT
+R2
+
+R2.aj = 1-sigma2/var(y)
+R2.aj
+
+# Prueba F
+SCreg = SCT-SCR
+F.test = (SCreg/(p-1))/(SCR/(n-p))
+P.valor.F = 1-pf(F.test,p-1,n-p)
+P.valor.F #como es menor a 0,05 Y si depende de algun X
+
+B.MCO
+
+#El modelo queda: 1.42 - 2.82x + 3.09x^2
+```
+
+### Ejercicio 12.9
+
+**Se cree que la energía eléctrica consumida cada mes por una planta química está relacionada con la temperatura ambiental promedio (x₁), el número de días del mes (x₂), la pureza promedio del producto (x₃) y las toneladas fabricadas del producto (x₄). Se dispone de los siguientes datos históricos:**
+
+#### Datos
+
+| Energía (y) | Temp (x₁) | Días (x₂) | Pureza (x₃) | Toneladas (x₄) |
+|-------------|-----------|-----------|-------------|----------------|
+| 240         | 25        | 24        | 91          | 100            |
+| 236         | 31        | 21        | 90          | 95             |
+| 290         | 45        | 24        | 88          | 110            |
+| 274         | 60        | 25        | 87          | 88             |
+| 301         | 65        | 25        | 91          | 94             |
+| 316         | 72        | 26        | 94          | 99             |
+| 300         | 80        | 25        | 87          | 97             |
+| 296         | 84        | 25        | 86          | 96             |
+| 267         | 75        | 24        | 88          | 110            |
+| 276         | 60        | 25        | 91          | 105            |
+| 288         | 50        | 25        | 90          | 100            |
+| 261         | 38        | 23        | 89          | 98             |
+
+#### Instrucciones
+
+a) Ajuste un modelo de regresión lineal múltiple  
+b) Prediga el consumo para x₁=75°F, x₂=24 días, x₃=90%, x₄=98 ton
+
+```{r}
+y = c(240, 236, 290, 274, 301, 316, 300, 296, 267, 276, 288, 261)
+x1 = c(25, 31, 45, 60, 65, 72, 80, 84, 75, 60, 50, 38)
+x2 = c(24, 21, 24, 25, 25, 26, 25, 25, 24, 25, 25, 23)
+x3 = c(91, 90, 88, 87, 91, 94, 87, 86, 88, 91, 90, 89)
+x4 = c(100, 95, 110, 88, 94, 99, 97, 96, 110, 105, 100, 98)
+n = length(y)
+p = 5 # betas (β0 + 4 variables)
+
+# Matrices del modelo
+Y = matrix(y, n, 1)
+X = matrix(c(rep(1,n), x1, x2, x3, x4), n, p)
+Y; X
+
+# Sistema de ecuaciones
+A = t(X) %*% X
+b = t(X) %*% Y
+A; b
+
+# Solución
+Ainv = solve(A)
+B.MCO = Ainv %*% b
+Ainv; B.MCO
+
+# Proyecciones y residuos
+Proy = X %*% B.MCO
+resid = Y - Proy
+Proy; resid
+
+# Varianza residual
+SCR = sum(resid^2)
+sigma2 = SCR/(n-p)
+sigma = sqrt(sigma2)
+SCR; sigma2; sigma
+
+# Inferencia
+cov.beta = sigma2*Ainv
+err.tip.beta = sqrt(diag(cov.beta))
+T.test.beta = B.MCO/err.tip.beta
+P.valor.beta = 2*(1-pt(abs(T.test.beta),n-p))
+cov.beta; err.tip.beta; T.test.beta; P.valor.beta
+
+# Bondad de ajuste
+SCT = sum((y-mean(y))^2)
+R2 = 1-SCR/SCT
+R2.aj = 1-sigma2/var(y)
+SCT; R2; R2.aj
+
+# Prueba F
+SCreg = SCT-SCR
+F.test = (SCreg/(p-1))/(SCR/(n-p))
+P.valor.F = 1-pf(F.test,p-1,n-p)
+SCreg; F.test; P.valor.F
+
+# Predicción
+new_x = c(1, 75, 24, 90, 98) # Incluye intercepto
+y_pred = sum(new_x * B.MCO)
+new_x; y_pred
+
+# Resultado final
+B.MCO
+# Modelo: y = B.MCO[1] + B.MCO[2]x1 + B.MCO[3]x2 + B.MCO[4]x3 + B.MCO[5]x4
+```
+
+### Ejercicio 12.11
+
+**Estudio de relación entre calificación de desempeño laboral (y) y calificaciones de cuatro exámenes (x₁ a x₄):**
+
+#### Datos
+
+| Desempeño (y) | Examen 1 (x₁) | Examen 2 (x₂) | Examen 3 (x₃) | Examen 4 (x₄) |
+|---------------|---------------|---------------|---------------|---------------|
+| 11.2          | 56.5          | 71.0          | 38.5          | 43.0          |
+| 14.5          | 59.5          | 72.5          | 38.2          | 44.8          |
+| 17.2          | 69.2          | 76.0          | 42.5          | 49.0          |
+| 17.8          | 74.5          | 79.5          | 43.4          | 56.3          |
+| 19.3          | 81.2          | 84.0          | 47.5          | 60.2          |
+| 24.5          | 88.0          | 86.2          | 47.4          | 62.0          |
+| 21.2          | 78.2          | 80.5          | 44.5          | 58.1          |
+| 16.9          | 69.0          | 72.0          | 41.8          | 48.1          |
+| 14.8          | 58.1          | 68.0          | 42.1          | 46.0          |
+| 20.0          | 80.5          | 85.0          | 48.1          | 60.3          |
+| 13.2          | 58.3          | 71.0          | 37.5          | 47.1          |
+| 22.5          | 84.0          | 87.2          | 51.0          | 65.2          |
+
+#### Instrucción
+
+Estime los coeficientes de regresión del modelo ŷ = b₀ + b₁x₁ + b₂x₂ + b₃x₃ + b₄x₄
+
+```{r}
+y = c(11.2, 14.5, 17.2, 17.8, 19.3, 24.5, 21.2, 16.9, 14.8, 20.0, 13.2, 22.5)
+x1 = c(56.5, 59.5, 69.2, 74.5, 81.2, 88.0, 78.2, 69.0, 58.1, 80.5, 58.3, 84.0)
+x2 = c(71.0, 72.5, 76.0, 79.5, 84.0, 86.2, 80.5, 72.0, 68.0, 85.0, 71.0, 87.2)
+x3 = c(38.5, 38.2, 42.5, 43.4, 47.5, 47.4, 44.5, 41.8, 42.1, 48.1, 37.5, 51.0)
+x4 = c(43.0, 44.8, 49.0, 56.3, 60.2, 62.0, 58.1, 48.1, 46.0, 60.3, 47.1, 65.2)
+n = length(y)
+p = 5 # betas (β0 + 4 variables)
+
+# Matrices del modelo
+Y = matrix(y, n, 1)
+X = matrix(c(rep(1,n), x1, x2, x3, x4), n, p)
+Y; X
+
+# Sistema de ecuaciones
+A = t(X) %*% X
+b = t(X) %*% Y
+A; b
+
+# Solución
+Ainv = solve(A)
+B.MCO = Ainv %*% b
+Ainv; B.MCO
+
+# Proyecciones y residuos
+Proy = X %*% B.MCO
+resid = Y - Proy
+Proy; resid
+
+# Varianza residual
+SCR = sum(resid^2)
+sigma2 = SCR/(n-p)
+sigma = sqrt(sigma2)
+SCR; sigma2; sigma
+
+# Inferencia
+cov.beta = sigma2*Ainv
+err.tip.beta = sqrt(diag(cov.beta))
+T.test.beta = B.MCO/err.tip.beta
+P.valor.beta = 2*(1-pt(abs(T.test.beta),n-p))
+cov.beta; err.tip.beta; T.test.beta; P.valor.beta
+
+# Bondad de ajuste
+SCT = sum((y-mean(y))^2)
+R2 = 1-SCR/SCT
+R2.aj = 1-sigma2/var(y)
+SCT; R2; R2.aj
+
+# Prueba F
+SCreg = SCT-SCR
+F.test = (SCreg/(p-1))/(SCR/(n-p))
+P.valor.F = 1-pf(F.test,p-1,n-p)
+SCreg; F.test; P.valor.F
+
+# Resultado final
+B.MCO
+# Modelo: y = B.MCO[1] + B.MCO[2]x1 + B.MCO[3]x2 + B.MCO[4]x3 + B.MCO[5]x4
+```
+
+### Ejercicio 12.13
+
+**Estudio del tamaño de calamares consumidos por tiburones y atunes:**
+
+#### Variables:
+- x₁ = Longitud del morro (pulg)
+- x₂ = Longitud de aleta (pulg)
+- x₃ = Longitud morro-cola (pulg)
+- x₄ = Longitud cola-aleta (pulg)
+- x₅ = Ancho (pulg)
+- y = Peso (libras)
+
+#### Datos:
+
+```{r}
+x1 = c(1.31,1.55,0.99,0.99,1.01,1.09,1.08,1.27,0.99,1.34,1.30,1.33,1.86,1.58,1.97,1.80,1.75,1.72,1.68,1.75,2.19,1.73)
+x2 = c(1.07,1.49,0.84,0.83,0.90,0.93,0.90,1.08,0.85,1.13,1.10,1.10,1.47,1.34,1.59,1.56,1.58,1.43,1.57,1.59,1.86,1.67)
+x3 = c(0.44,0.53,0.34,0.34,0.36,0.42,0.40,0.44,0.36,0.45,0.45,0.48,0.60,0.52,0.67,0.66,0.63,0.64,0.72,0.68,0.75,0.64)
+x4 = c(0.75,0.90,0.57,0.54,0.64,0.61,0.51,0.77,0.56,0.77,0.76,0.77,1.01,0.95,1.20,1.02,1.09,1.02,0.96,1.08,1.24,1.14)
+x5 = c(0.35,0.47,0.32,0.27,0.30,0.31,0.31,0.34,0.29,0.37,0.38,0.38,0.65,0.50,0.59,0.59,0.59,0.63,0.68,0.62,0.72,0.55)
+y = c(1.95,2.90,0.72,0.81,1.09,1.22,1.02,1.93,0.64,2.08,1.98,1.90,8.56,4.49,8.49,6.17,7.54,6.36,7.63,7.78,10.15,6.88)
+n = length(y)
+p = 6 # β0 + 5 variables
+
+# Matrices del modelo
+Y = matrix(y, n, 1)
+X = matrix(c(rep(1,n),x1,x2,x3,x4,x5), n, p)
+Y; X
+
+# Sistema de ecuaciones normales
+A = t(X) %*% X
+b = t(X) %*% Y
+A; b
+
+# Solución del sistema
+Ainv = solve(A)
+B.MCO = Ainv %*% b
+Ainv; B.MCO
+
+# Proyecciones y residuos
+Proy = X %*% B.MCO
+resid = Y - Proy
+Proy; resid
+
+# Varianza residual
+SCR = sum(resid^2)
+sigma2 = SCR/(n-p)
+sigma = sqrt(sigma2)
+SCR; sigma2; sigma
+
+# Inferencia sobre parámetros
+cov.beta = sigma2*Ainv
+err.tip.beta = sqrt(diag(cov.beta))
+T.test.beta = B.MCO/err.tip.beta
+P.valor.beta = 2*(1-pt(abs(T.test.beta),n-p))
+cov.beta; err.tip.beta; T.test.beta; P.valor.beta
+
+# Bondad de ajuste
+SCT = sum((y-mean(y))^2)
+R2 = 1-SCR/SCT
+R2.aj = 1-sigma2/var(y)
+SCT; R2; R2.aj
+
+# Prueba F global
+SCreg = SCT-SCR
+F.test = (SCreg/(p-1))/(SCR/(n-p))
+P.valor.F = 1-pf(F.test,p-1,n-p)
+SCreg; F.test; P.valor.F
+
+# Resultado final
+B.MCO
+# Modelo: y = B.MCO[1] + B.MCO[2]x1 + B.MCO[3]x2 + B.MCO[4]x3 + B.MCO[5]x4 + B.MCO[6]x5
+```
+
+### Ejercicio 12.15
+
+**Estudio sobre el uso de rodamientos en relación con viscosidad del aceite y carga:**
+
+#### Datos
+
+| Uso (y) | Viscosidad (x₁) | Carga (x₂) | Uso (y) | Viscosidad (x₁) | Carga (x₂) |
+|---------|-----------------|------------|---------|-----------------|------------|
+| 193     | 1.6             | 851        | 230     | 15.5            | 816        |
+| 172     | 22.0            | 1058       | 91      | 43.0            | 1201       |
+| 113     | 33.0            | 1357       | 125     | 40.0            | 1115       |
+
+#### Instrucciones
+
+a) Estime los parámetros de la regresión μ<sub>Y|x₁,x₂</sub> = β₀ + β₁x₁ + β₂x₂  
+b) Prediga el uso para x₁=20 y x₂=1200
+
+```{r}
+# Datos del problema
+y = c(193, 172, 113, 230, 91, 125)
+x1 = c(1.6, 22.0, 33.0, 15.5, 43.0, 40.0)
+x2 = c(851, 1058, 1357, 816, 1201, 1115)
+n = length(y)
+p = 3 # β0 + 2 variables
+
+# Matrices del modelo
+Y = matrix(y, n, 1)
+X = matrix(c(rep(1,n), x1, x2), n, p)
+Y; X
+
+# Sistema de ecuaciones normales
+A = t(X) %*% X
+b = t(X) %*% Y
+A; b
+
+# Solución del sistema
+Ainv = solve(A)
+B.MCO = Ainv %*% b
+Ainv; B.MCO
+
+# Proyecciones y residuos
+Proy = X %*% B.MCO
+resid = Y - Proy
+Proy; resid
+
+# Varianza residual
+SCR = sum(resid^2)
+sigma2 = SCR/(n-p)
+sigma = sqrt(sigma2)
+SCR; sigma2; sigma
+
+# Inferencia sobre parámetros
+cov.beta = sigma2*Ainv
+err.tip.beta = sqrt(diag(cov.beta))
+T.test.beta = B.MCO/err.tip.beta
+P.valor.beta = 2*(1-pt(abs(T.test.beta),n-p))
+cov.beta; err.tip.beta; T.test.beta; P.valor.beta
+
+# Bondad de ajuste
+SCT = sum((y-mean(y))^2)
+R2 = 1-SCR/SCT
+R2.aj = 1-sigma2/var(y)
+SCT; R2; R2.aj
+
+# Prueba F global
+SCreg = SCT-SCR
+F.test = (SCreg/(p-1))/(SCR/(n-p))
+P.valor.F = 1-pf(F.test,p-1,n-p)
+SCreg; F.test; P.valor.F
+
+# Predicción para x1=20, x2=1200
+new_x = c(1, 20, 1200) # Incluye intercepto
+y_pred = sum(new_x * B.MCO)
+new_x; y_pred
+
+# Resultado final
+B.MCO
+# Modelo: y = B.MCO[1] + B.MCO[2]x1 + B.MCO[3]x2
+```
+
+## Anova de un Factor
+
+### Ejercicio 13.5
+
+**Estudio sobre el efecto de la altura de anaqueles en ventas de alimento para perros:**
+
+#### Datos de ventas diarias (en cientos de dólares) por altura de anaquel:
+
+| A las rodillas | A la cintura | A los ojos |
+|----------------|--------------|------------|
+| 77             | 88           | 85         |
+| 82             | 94           | 85         |
+| 86             | 93           | 87         |
+| 78             | 90           | 81         |
+| 81             | 91           | 80         |
+| 86             | 94           | 79         |
+| 77             | 90           | 87         |
+| 81             | 87           | 93         |
+
+**¿Existe una diferencia significativa en el promedio de ventas diarias de dicho alimento, con base en la altura del anaquel? Utilice un nivel de significancia de 0.01.**
+
+```{R}
+y=c(77, 82, 86, 78, 81, 86, 77, 81,  # A las rodillas
+       88, 94, 93, 90, 91, 94, 90, 87,  # A la cintura
+       85, 85, 87, 81, 80, 79, 87, 93)  # A los ojos
+
+x=c(rep("Rodillas",8),rep("Cintura",8),rep("Ojos",8))
+x=as.factor(x)
+
+##################################
+#Creamos un data frame 
+datos=data.frame(ventas=y, altura=x)
+datos
+attach(datos) #carga las variables del data frame en memoria
+
+
+#########################################
+#Calculo de promedios
+prom.gral=mean(ventas)
+prom.R=mean(ventas[altura=="Rodillas"])
+prom.C=mean(ventas[altura=="Cintura"])
+prom.O=mean(ventas[altura=="Ojos"])
+
+n=length(ventas)
+k=nlevels(x)
+
+#Calcular la variabilidad total
+SCT=sum((ventas-prom.gral)^2)
+gl.T=n-1
+
+MCT=SCT/gl.T
+
+###############################################
+#Calcular la variabilidad intermuestral
+SCInter= 
+  8*(prom.R-prom.gral)^2 +
+  8*(prom.C-prom.gral)^2 +
+  8*(prom.O-prom.gral)^2
+SCInter
+
+glInter=k-1
+glInter
+
+MCInter=SCInter/glInter
+MCInter #variabilidad intermuestral
+
+#############################################
+#calcular la variabilidad intramuestral
+vec.prom=c(rep(prom.R,8),rep(prom.C,8),rep(prom.O,8))
+vec.prom
+
+SCIntra=sum((ventas-vec.prom)^2)
+SCIntra
+
+glIntra=n-k
+glIntra
+
+MCIntra=SCIntra/glIntra
+MCIntra
+
+###############################################
+#Prueba F
+F.test=MCInter/MCIntra
+F.test #es positivo entonces 1-pf
+
+P.valor=1-pf(F.test,glInter,glIntra)
+P.valor #es menor que 0.01
+
+########################
+#DECISION
+#La hipotesis nula SI se rechaza, SI existe una diferencia en el promedio de ventas de un alimento en base a la altura de algun anaquel
+
+#########################################
+#Funcion automatica: "anova"
+modelo=aov(ventas ~ altura)
+
+
+###########################################
+#Comprobacion de supuestos
+
+library(car)
+leveneTest(modelo) #homocedasticidad
+#mayor a 0.01 asi que cumple
+```
+
+### Ejercicio 13.7
+
+**Estudio sobre el efecto del fertilizante MgNH₄PO₄ en el crecimiento de crisantemos:**
+
+#### Datos de crecimiento (cm) por concentración de fertilizante:
+
+| 50 g/bu | 100 g/bu | 200 g/bu | 400 g/bu |
+|---------|----------|----------|----------|
+| 13.2    | 16.0     | 7.8      | 21.0     |
+| 12.4    | 12.6     | 14.4     | 14.8     |
+| 12.8    | 14.8     | 20.0     | 19.1     |
+| 17.2    | 13.0     | 15.8     | 15.8     |
+| 13.0    | 14.0     | 17.0     | 18.0     |
+| 14.0    | 23.6     | 27.0     | 26.0     |
+| 14.2    | 14.0     | 19.6     | 21.1     |
+| 21.6    | 17.0     | 18.0     | 22.0     |
+| 15.0    | 22.2     | 20.2     | 25.0     |
+| 20.0    | 24.4     | 23.2     | 18.2     |
+
+**Preguntas:**
+1. ¿Las diferentes concentraciones afectan significativamente el crecimiento? (α = 0.05)
+2. ¿Qué concentración parece ser la más efectiva?
+
+
+```{R}
+y=c(13.2,12.4,12.8,17.2, 13, 14, 14.2, 21.6, 15, 20,
+    16, 12.6, 14.8, 13, 14, 23.6, 14, 17, 22.2, 24.4,
+    7.8, 14.4, 20, 15.8, 17, 27, 19.6, 18, 20.2, 23.2,
+    21, 14.8, 19.1, 15.8, 18, 26, 21.1, 22, 25, 18.2)
+x=c(rep("50g", 10), rep("100g", 10), rep("200g", 10), rep("400g", 10))
+x=as.factor(x)
+
+datos=data.frame(altura=y,tratamiento=x)
+attach(datos)
+
+library(psych)
+describeBy(altura,tratamiento)
+
+#############
+#ANALISIS DE VARIABILIDAD
+
+#VARIANZA TOTAL (MCT)
+prom.gral=mean(altura)
+prom.50g=mean(altura[tratamiento=="50g"])
+prom.100g=mean(altura[tratamiento=="100g"])
+prom.200g=mean(altura[tratamiento=="200g"])
+prom.400g=mean(altura[tratamiento=="400g"])
+n=length(altura)
+
+gl_T=n-1
+k=4 #categorias
+
+SCT= sum((altura-prom.gral)^2)
+MCT= SCT/gl_T
+MCT
+
+#VARIANZA INTERMUESTRAL
+SCT_INTER= 10*(prom.50g-prom.gral)^2+
+  10*(prom.100g-prom.gral)^2+
+  10*(prom.200g-prom.gral)^2+
+  10*(prom.400g-prom.gral)^2
+
+gl_inter= k-1
+MCT_INTER= SCT_INTER/gl_inter
+MCT_INTER
+
+#VARIANZA INTRAMUESTRAL
+vect_prom= c(rep(prom.50g,10),rep(prom.100g,10),rep(prom.200g,10),rep(prom.400g,10))
+gl_intra= n-k
+SCT_INTRA= sum((altura-vect_prom)^2)
+MCT_INTRA= SCT_INTRA/gl_intra
+MCT_INTRA
+
+##################
+modelo= aov(altura~tratamiento)
+summary(modelo)
+###################
+
+############
+#PRUEBA F - CORRECCIÓN DEL ERROR
+F.test=MCT_INTER/MCT_INTRA
+# Corrección: Usar 1 - pf() en lugar de pf() para el cálculo del valor p
+pvalor.F= pf(F.test, gl_inter, gl_intra, lower.tail = FALSE)  # Forma correcta
+cat("\nValor p corregido:", pvalor.F, "\n")
+
+#TODOS SON IGUALES PORQUE ES MAYOR A 0.05
+library(lmtest)
+#HOMOCEDASTICIDAD
+library(car)
+leveneTest(modelo) #CUMPLE HOMOCEDASTICIDAD
+```
+
+### Ejercicio 13.9
+
+**Estudio de la actividad enzimática NADPH:NAD transhidrogenasa en tenias:**
+
+#### Datos de actividad específica (nmol/min/mg proteína) por concentración de NADP (nM):
+
+| 0 nM   | 80 nM  | 160 nM | 360 nM |
+|--------|--------|--------|--------|
+| 11.01  | 11.38  | 11.02  | 6.04   |
+| 12.09  | 10.67  | 10.67  | 8.65   |
+| 10.55  | 12.33  | 11.50  | 7.76   |
+| 11.26  | 10.08  | 10.31  | 10.13  |
+| 10.31  |        |        | 8.89   |
+|        |        |        | 9.36   |
+
+```{R}
+y=c(11.01,12.09,10.55,11.26,11.38,10.67,12.33,10.08,11.02,10.67,11.50,10.31,6.04,8.65,7.76,10.13,9.36,10.31,8.30,9.48,8.89)
+x=c(rep("0mm",4),rep("80mm",4),rep("160mm",4),rep("360mm",9))
+x= as.factor(x)
+datos= data.frame(actividad=y, concentracion=x)
+attach(datos)
+library(psych)
+describeBy(actividad,concentracion)
+
+#ANALISIS DE VARIANAZAS
+#VARIANZA TOTAL (MCT)
+prom.gral= mean(actividad)
+prom_0mm= mean(actividad[concentracion=="0mm"])
+prom_80mm= mean(actividad[concentracion=="80mm"])
+prom_160mm= mean(actividad[concentracion=="160mm"])
+prom_360mm= mean(actividad[concentracion=="360mm"])
+
+n=length(y)
+k=4
+gl_T= n-1
+SCT= sum((actividad-prom.gral)^2)
+MCT= SCT/gl_T
+
+##############
+#Variable intermuestral
+
+SCT_INTER= 4*(prom_0mm-prom.gral)^2+
+  4*(prom_80mm-prom.gral)^2+
+  4*(prom_160mm-prom.gral)^2+
+  9*(prom_360mm-prom.gral)^2
+
+gl_inter= k-1
+MCT_INTER=SCT_INTER/gl_inter
+MCT_INTER
+################
+#Variable intramuestral
+vect_prom= c(rep(prom_0mm,4),rep(prom_80mm,4),rep(prom_160mm,4),rep(prom_360mm,9))
+SCT_INTRA=sum((actividad-vect_prom)^2)
+gl_intra=n-k
+MCT_INTRA= SCT_INTRA/gl_intra
+MCT_INTRA
+
+###############
+modelo=aov(actividad~concentracion)
+summary(modelo)
+###########
+
+#PRUEBA F
+
+F.test= MCT_INTER/MCT_INTRA
+p.valor.F= 1-pf(abs(F.test),k-1,n-k) #menor a 0.01 entonces ver cuales son iguales
+
+#HOMODEDASTICIDAD
+library(car)
+leveneTest(modelo) #CUMPLE HOMOCEDASTICIDAD
+
+library(asbio)
+pairw.anova(x=concentracion,y=actividad,method="scheffe")
+
+#PUEDEN SER IGUALES 0mm- 160mm
+#0mm-80mm
+#160mm-80mm
+```
+
+## Pruebas basadas en chi cuadrado
+
+### Ejercicio 10.79
+
+**Prueba de chi-cuadrado para un dado balanceado:**
+
+#### Datos observados en 180 lanzamientos:
+
+| Cara (x) | 1  | 2  | 3  | 4  | 5  | 6  |
+|----------|----|----|----|----|----|----|
+| Frecuencia (f) | 28 | 36 | 36 | 30 | 27 | 23 |
+
+```{r}
+# Datos observados
+observados <- c(28, 36, 36, 30, 27, 23)
+n <- sum(observados)  # Total de lanzamientos = 180
+
+# Frecuencias esperadas si el dado es balanceado
+esperados <- rep(n/6, 6)
+
+# Prueba chi-cuadrado de bondad de ajuste
+resultado <- chisq.test(observados, p = rep(1/6, 6))
+
+# Mostrar resultados
+cat("Estadístico chi-cuadrado:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n")
+cat("Grados de libertad:", resultado$parameter, "\n")
+
+# Conclusión
+alpha <- 0.01
+if(resultado$p.value < alpha) {
+  cat("Conclusión: Rechazamos H0 (el dado NO está balanceado) con α =", alpha)
+} else {
+  cat("Conclusión: No hay evidencia para rechazar H0 (el dado está balanceado) con α =", alpha)
+}
+```
+
+### Ejercicio 10.81
+
+**Prueba de proporciones para mezcla de nueces:**
+
+#### Datos observados en una lata de 500 nueces:
+
+| Tipo de nuez | Cacahuates | Avellanas | Anacardos | Pacanas |
+|--------------|------------|-----------|-----------|---------|
+| Observado    | 269        | 112       | 74        | 45      |
+| Proporción esperada | 5/10     | 2/10      | 2/10      | 1/10    |
+
+```{r}
+# Datos observados
+observados <- c(269, 112, 74, 45)
+n <- sum(observados)  # Total de nueces = 500
+
+# Proporciones esperadas (5:2:2:1)
+proporciones <- c(5/10, 2/10, 2/10, 1/10)
+
+# Prueba chi-cuadrado de bondad de ajuste
+resultado <- chisq.test(observados, p = proporciones)
+
+# Mostrar resultados
+cat("Estadístico chi-cuadrado:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n")
+cat("Grados de libertad:", resultado$parameter, "\n")
+
+# Valores esperados
+cat("\nFrecuencias esperadas:", round(resultado$expected, 1), "\n")
+
+# Conclusión
+alpha <- 0.05
+if(resultado$p.value < alpha) {
+  cat("Conclusión: Rechazamos H0 (la máquina NO mezcla en proporción 5:2:2:1) con α =", alpha)
+} else {
+  cat("Conclusión: No hay evidencia para rechazar H0 (la máquina mezcla en proporción 5:2:2:1) con α =", alpha)
+}
+```
+
+### Ejercicio 10.83
+
+**Prueba de ajuste a distribución binomial:**
+
+#### Datos observados en 64 repeticiones del experimento:
+
+| N° de espadas (y) | 0  | 1  | 2  | 3  |
+|--------------------|----|----|----|----|
+| Frecuencia (f)     | 21 | 31 | 12 | 0  |
+
+```{r}
+# Datos observados
+observados <- c(21, 31, 12, 0)
+n <- sum(observados)  # Total de repeticiones = 64
+
+# Probabilidades teóricas binomiales (n=3, p=1/4)
+prob_teoricas <- dbinom(0:3, size = 3, prob = 1/4)
+
+# Prueba chi-cuadrado de bondad de ajuste
+resultado <- chisq.test(observados, p = prob_teoricas)
+
+# Mostrar resultados
+cat("Probabilidades teóricas:", round(prob_teoricas, 4), "\n")
+cat("Frecuencias esperadas:", round(resultado$expected, 2), "\n")
+cat("Estadístico chi-cuadrado:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n")
+cat("Grados de libertad:", resultado$parameter, "\n")
+
+# Conclusión
+alpha <- 0.01
+if(resultado$p.value < alpha) {
+  cat("\nConclusión: Rechazamos H0 (los datos NO se ajustan a b(y;3,0.25)) con α =", alpha)
+} else {
+  cat("\nConclusión: No hay evidencia para rechazar H0 (los datos se ajustan a b(y;3,0.25)) con α =", alpha)
+}
+```
+
+### Ejercicio 10.85
+
+**Prueba de ajuste a distribución geométrica:**
+
+#### Datos observados en 256 repeticiones del experimento:
+
+| N° de lanzamientos (x) | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   |
+|------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+| Frecuencia (f)         | 136 | 60  | 34  | 12  | 9   | 1   | 3   | 1   |
+
+```{r}
+# Datos observados (combinamos categorías con frecuencias bajas: x >= 6)
+observados <- c(136, 60, 34, 12, 9, 5)  # Última categoría combina 6,7,8 (1+3+1=5)
+n <- sum(observados)  # Total de repeticiones = 256
+
+# Probabilidades teóricas geométricas (p=1/2)
+prob_teoricas <- dgeom(0:4, prob = 1/2)  # x=1 corresponde a k=0 en dgeom
+prob_teoricas <- c(prob_teoricas, 1 - sum(prob_teoricas))  # Última categoría: P(X>=6)
+
+# Prueba chi-cuadrado de bondad de ajuste
+resultado <- chisq.test(observados, p = prob_teoricas)
+
+# Mostrar resultados
+cat("Probabilidades teóricas:", round(prob_teoricas, 4), "\n")
+cat("Frecuencias esperadas:", round(resultado$expected, 2), "\n")
+cat("Estadístico chi-cuadrado:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n")
+cat("Grados de libertad:", resultado$parameter, "\n")
+
+# Conclusión
+alpha <- 0.05
+if(resultado$p.value < alpha) {
+  cat("\nConclusión: Rechazamos H0 (los datos NO se ajustan a g(x;0.5)) con α =", alpha)
+} else {
+  cat("\nConclusión: No hay evidencia para rechazar H0 (los datos se ajustan a g(x;0.5)) con α =", alpha)
+}
+```
+
+### Ejercicio 10.87
+
+**Prueba de ajuste a distribución geométrica (repetición):**
+
+#### Nuevos datos observados en 256 repeticiones del experimento:
+
+| N° de lanzamientos (x) | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   |
+|------------------------|-----|-----|-----|-----|-----|-----|-----|-----|
+| Frecuencia (f)         | 140 | 58  | 32  | 14  | 8   | 2   | 1   | 1   |
+
+```{r}
+# Nuevos datos observados (combinamos categorías con frecuencias bajas: x >= 6)
+observados <- c(140, 58, 32, 14, 8, 4)  # Última categoría combina 6,7,8 (2+1+1=4)
+n <- sum(observados)  # Total de repeticiones = 256
+
+# Probabilidades teóricas geométricas (p=1/2)
+prob_teoricas <- dgeom(0:4, prob = 1/2)  # x=1 corresponde a k=0 en dgeom
+prob_teoricas <- c(prob_teoricas, 1 - sum(prob_teoricas))  # Última categoría: P(X>=6)
+
+# Prueba chi-cuadrado de bondad de ajuste
+resultado <- chisq.test(observados, p = prob_teoricas)
+
+# Mostrar resultados
+cat("Probabilidades teóricas:", round(prob_teoricas, 4), "\n")
+cat("Frecuencias esperadas:", round(resultado$expected, 2), "\n")
+cat("Estadístico chi-cuadrado:", round(resultado$statistic, 4), "\n")
+cat("Valor p:", round(resultado$p.value, 4), "\n")
+cat("Grados de libertad:", resultado$parameter, "\n")
+
+# Conclusión
+alpha <- 0.05
+if(resultado$p.value < alpha) {
+  cat("\nConclusión: Rechazamos H0 (los nuevos datos NO se ajustan a g(x;0.5)) con α =", alpha)
+} else {
+  cat("\nConclusión: No hay evidencia para rechazar H0 (los nuevos datos se ajustan a g(x;0.5)) con α =", alpha)
+}
+```
+
+## Ejercicio 10.89
+
+No hay datos suficientes para resolverlo (no se dispone del ejercicio 1.19)
+
+### Ejercicio 10.91
+
+**Prueba de independencia entre género y horas de televisión:**
+
+#### Datos observados en 90 adultos:
+
+| Horas de TV       | Masculino | Femenino |
+|-------------------|-----------|----------|
+| Más de 25 horas   | 15        | 29       |
+| Menos de 25 horas | 27        | 19       |
+
+```{r}
+# Crear tabla de contingencia
+datos <- matrix(c(15, 29, 27, 19), nrow = 2, byrow = TRUE,
+               dimnames = list(c("Más de 25 horas", "Menos de 25 horas"),
+                              c("Masculino", "Femenino")))
+
+# Prueba chi-cuadrado de independencia
+resultado <- chisq.test(datos)
+
+# Mostrar resultados
+cat("Estadístico chi-cuadrado:", round(resultado$statistic, 4), "\n")
+cat("Valor p:", round(resultado$p.value, 4), "\n")
+cat("Grados de libertad:", resultado$parameter, "\n")
+
+# Conclusión
+alpha <- 0.05
+if(resultado$p.value < alpha) {
+  cat("Conclusión: Rechazamos H0 (existe relación entre género y horas de TV)")
+} else {
+  cat("Conclusión: No hay evidencia para rechazar H0 (no hay relación entre género y horas de TV)")
+}
+```
+
+### Ejercicio 10.93
+
+**Prueba de chi-cuadrado para independencia entre tipo de crimen y distrito:**
+
+#### Datos observados de delitos por distrito:
+
+| Distrito | Asalto | Robo en casa | Hurto | Homicidio |
+|----------|--------|--------------|-------|-----------|
+| 1        | 162    | 118          | 451   | 18        |
+| 2        | 310    | 196          | 996   | 25        |
+| 3        | 258    | 193          | 458   | 10        |
+| 4        | 280    | 175          | 390   | 19        |
+
+```{r}
+# Crear la matriz de datos
+delitos <- matrix(c(162, 118, 451, 18,
+                   310, 196, 996, 25,
+                   258, 193, 458, 10,
+                   280, 175, 390, 19),
+                 nrow = 4, byrow = TRUE,
+                 dimnames = list(Distrito = c("1", "2", "3", "4"),
+                                Crimen = c("Asalto", "Robo en casa", "Hurto", "Homicidio")))
+
+# Realizar prueba chi-cuadrado de independencia
+resultado <- chisq.test(delitos)
+
+# Mostrar resultados
+cat("Estadístico chi-cuadrado:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n")
+cat("Grados de libertad:", resultado$parameter, "\n")
+
+# Verificar supuestos (todas las frecuencias esperadas > 5)
+cat("\nFrecuencias esperadas:\n")
+print(resultado$expected)
+
+# Conclusión
+alpha <- 0.01
+if(resultado$p.value < alpha) {
+  cat("\nConclusión: Rechazamos H0 (los tipos de delitos NO son independientes del distrito) con α =", alpha)
+} else {
+  cat("\nConclusión: No hay evidencia para rechazar H0 (los tipos de delitos son independientes del distrito) con α =", alpha)
+}
+```
+
+### Ejercicio 10.95
+
+**Prueba de chi-cuadrado para homogeneidad de opiniones entre condados:**
+
+#### Datos observados de opiniones de padres por condado:
+
+| Posición     | Craig | Giles | Franklin | Montgomery |
+|--------------|-------|-------|----------|------------|
+| A favor      | 65    | 66    | 40       | 34         |
+| En contra    | 42    | 30    | 33       | 42         |
+| Sin opinión  | 93    | 54    | 27       | 24         |
+
+```{r}
+Tabla= matrix(c(65,42,93,66,30,54,40,33,27,34,42,24),3,4)
+colnames(Tabla)<-c("Craig","Giles","Franklin", "Mont")
+rownames(Tabla)<-c("A favor","En contra","Sin opinion")
+Tabla
+chisq.test(Tabla,correct=FALSE) #HAY RELACION ENTRE LOS DOS (GENERO Y TENDENCIA POLITICA) MENOR A ALFA 0.01
+y=c(65,42,93,66,30,54,40,33,27,34,42,24)
+chisq.test(y,p=c(rep(1/length(y),length(y)))) #MENOR A ALFA= LOS DATOS NO SON HOMOGENEOS
+```
+
+### Ejercicio 10.97
+
+**Prueba de chi-cuadrado para homogeneidad de proporciones en el estándar de vida familiar:**
+
+#### Datos observados por período:
+
+| Periodo      | Algo mejor | Igual | No tan bueno | Total |
+|--------------|------------|-------|--------------|-------|
+| 1980: Enero  | 72         | 144   | 84           | 300   |
+| 1980: Mayo   | 63         | 135   | 102          | 300   |
+| 1980: Sept   | 47         | 100   | 53           | 200   |
+| 1981: Enero  | 40         | 105   | 55           | 200   |
+
+```{r}
+# Crear la matriz de datos
+estandar_vida <- matrix(c(72, 144, 84,
+                         63, 135, 102,
+                         47, 100, 53,
+                         40, 105, 55),
+                       nrow = 4, byrow = TRUE,
+                       dimnames = list(Periodo = c("1980-Ene", "1980-May", "1980-Sep", "1981-Ene"),
+                                      Estándar = c("Algo mejor", "Igual", "No tan bueno")))
+
+# Realizar prueba chi-cuadrado de homogeneidad
+resultado <- chisq.test(estandar_vida)
+
+# Mostrar resultados
+cat("ESTADÍSTICOS DE LA PRUEBA\n")
+cat("-------------------------\n")
+cat("Estadístico chi-cuadrado:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n")
+cat("Grados de libertad:", resultado$parameter, "\n\n")
+
+# Verificar frecuencias esperadas
+cat("FRECUENCIAS ESPERADAS\n")
+cat("---------------------\n")
+print(resultado$expected)
+
+# Conclusión basada en valor P
+cat("\nCONCLUSIÓN\n")
+cat("----------\n")
+if(resultado$p.value < 0.05) {
+  cat("Rechazamos H0 (las proporciones NO son homogéneas entre períodos)\n")
+  cat("Existen diferencias significativas en la distribución del estándar de vida entre los períodos analizados.\n")
+} else {
+  cat("No rechazamos H0 (las proporciones SON homogéneas entre períodos)\n")
+  cat("No hay evidencia suficiente de diferencias en la distribución del estándar de vida entre los períodos.\n")
+}
+cat("Valor P obtenido:", resultado$p.value, "\n")
+```
+
+## Pruebas no Paramétricas
+
+### Ejercicio 16.1
+
+**Los siguientes datos representan el tiempo, en minutos, que un paciente tiene que esperar durante 12 visitas al consultorio de una doctora antes de ser atendido por ésta:**
+
+17, 15, 20, 20, 32, 28, 12, 26, 25, 25, 35, 24
+
+**Objetivo:** Utilice la prueba de signo al nivel de significancia de 0.05 para probar la afirmación de la doctora, de que la media del tiempo de espera para sus pacientes no es mayor que 20 minutos antes de entrar al consultorio.
+
+```{r}
+# Datos de tiempos de espera
+tiempos <- c(17, 15, 20, 20, 32, 28, 12, 26, 25, 25, 35, 24)
+valor_referencia <- 20
+n <- length(tiempos)
+alpha <- 0.05
+
+# Preparación de datos para prueba de signo
+diferencias <- tiempos - valor_referencia
+signos <- sign(diferencias[diferencias != 0])  # Excluye valores iguales al de referencia
+n_validos <- length(signos)
+
+# Conteo de signos
+positivos <- sum(signos == 1)   # Tiempos > 20 minutos
+negativos <- sum(signos == -1)  # Tiempos < 20 minutos
+empates <- n - n_validos        # Tiempos == 20 minutos
+
+# Prueba de signo (prueba binomial exacta)
+p.valor <- binom.test(positivos, n_validos, p = 0.5, alternative = "greater")$p.value
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(p.valor < alpha) {
+  cat("Rechazamos H0 (la mediana del tiempo de espera ES mayor que 20 minutos)\n")
+  cat("Con un nivel de significancia de", alpha, "existe evidencia suficiente para\n") 
+  cat("contradecir la afirmación de la doctora.\n")
+} else {
+  cat("No rechazamos H0 (no hay evidencia de que la mediana sea mayor que 20 minutos)\n")
+  cat("Con un nivel de significancia de", alpha, "los datos apoyan la afirmación de la doctora.\n")
+}
+```
+
+### Ejercicio 16.3
+
+**Los siguientes datos representan el porcentaje de impurezas externas encontradas en 16 latas de cierta marca de jamón:**
+
+2.4, 2.3, 3.1, 2.2, 2.3, 1.2, 1.0, 2.4,  
+1.7, 1.1, 4.2, 1.9, 1.7, 3.6, 1.6, 2.3
+
+**Objetivo:** Utilice la aproximación normal a la distribución binomial para realizar una prueba de signo al nivel de significancia de 0.05, para probar la hipótesis nula de que la mediana del porcentaje de impurezas en esta marca de jamón es 2.5%, contra la alternativa de que la mediana del porcentaje de impurezas no es 2.5%.
+
+```{r}
+# Datos de porcentajes de impurezas
+impurezas <- c(2.4, 2.3, 3.1, 2.2, 2.3, 1.2, 1.0, 2.4, 
+               1.7, 1.1, 4.2, 1.9, 1.7, 3.6, 1.6, 2.3)
+mediana_hipotesis <- 2.5
+n <- length(impurezas)
+alpha <- 0.05
+
+# Preparación de datos para prueba de signo
+diferencias <- impurezas - mediana_hipotesis
+signos <- sign(diferencias[diferencias != 0])  # Excluye valores iguales a la mediana hipotética
+n_validos <- length(signos)
+
+# Conteo de signos
+mayores <- sum(signos == 1)   # Porcentajes > 2.5%
+menores <- sum(signos == -1)  # Porcentajes < 2.5%
+empates <- n - n_validos      # Porcentajes == 2.5%
+
+# Aproximación normal a la binomial
+media <- n_validos * 0.5
+desviacion <- sqrt(n_validos * 0.5 * 0.5)
+estadistico_z <- (mayores - media) / desviacion
+
+# Valor p para prueba bilateral (two-tailed)
+p.valor <- 2 * pnorm(-abs(estadistico_z))
+
+# Resultados
+cat("RESULTADOS DE LA PRUEBA DE SIGNO\n")
+cat("--------------------------------\n")
+cat("Datos originales (% impurezas):", paste(impurezas, collapse = ", "), "\n")
+cat("Mediana hipotética:", mediana_hipotesis, "%\n")
+cat("Número total de observaciones:", n, "\n")
+cat("Observaciones > 2.5%:", mayores, "\n")
+cat("Observaciones < 2.5%:", menores, "\n")
+cat("Empates (exactamente 2.5%):", empates, "\n")
+cat("Estadístico Z calculado:", round(estadistico_z, 4), "\n")
+cat("Valor p:", format.pval(p.valor, digits = 4), "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(p.valor < alpha) {
+  cat("Rechazamos H0 (la mediana del porcentaje de impurezas NO ES 2.5%)\n")
+  cat("Con un nivel de significancia de", alpha, "existe evidencia suficiente\n")
+  cat("para concluir que la mediana difiere significativamente de 2.5%.\n")
+} else {
+  cat("No rechazamos H0 (no hay evidencia contra mediana = 2.5%)\n")
+  cat("Con un nivel de significancia de", alpha, "los datos son consistentes\n")
+  cat("con una mediana del porcentaje de impurezas de 2.5%.\n")
+}
+```
+
+### Ejercicio 16.5
+
+**Se afirma que una nueva dieta reducirá 4.5 kilogramos el peso de una persona, en promedio, en un período de 2 semanas. Se registran los pesos de 10 mujeres antes y después de seguir la dieta:**
+
+| Mujer | Peso antes | Peso después |
+|---|---|---|
+| 1    | 58.5    | 60.0    |
+| 2    | 60.3    | 54.9    |
+| 3    | 61.7    | 58.1    |
+| 4    | 69.0    | 62.1    |
+| 5    | 64.0    | 58.5    |
+| 6    | 62.6    | 59.9    |
+| 7    | 56.7    | 54.4    |
+| 8    | 63.6    | 60.2    |
+| 9    | 68.2    | 62.3    |
+| 10   | 59.4    | 58.7    |
+
+**Objetivo:** Realizar una prueba de signo para evaluar si la reducción mediana de peso es de 4.5 kg (H0: Mediana de diferencia = -4.5 kg vs H1: Mediana de diferencia ≠ -4.5 kg) con α = 0.05.
+
+```{r}
+# Datos de pesos
+antes <- c(58.5, 60.3, 61.7, 69.0, 64.0, 62.6, 56.7, 63.6, 68.2, 59.4)
+despues <- c(60.0, 54.9, 58.1, 62.1, 58.5, 59.9, 54.4, 60.2, 62.3, 58.7)
+valor_hipotesis <- -4.5  # Reducción hipotética
+n <- length(antes)
+alpha <- 0.05
+
+# Calcular diferencias (después - antes) y ajustar por hipótesis
+diferencias <- despues - antes - valor_hipotesis
+
+# Preparación para prueba de signo
+signos <- sign(diferencias[diferencias != 0])
+n_validos <- length(signos)
+
+# Conteo de signos
+positivos <- sum(signos == 1)   # Diferencias > valor hipótesis
+negativos <- sum(signos == -1)  # Diferencias < valor hipótesis
+empates <- n - n_validos        # Diferencias = valor hipótesis
+
+# Prueba de signo bilateral (two-tailed)
+p.valor <- binom.test(min(positivos, negativos), n_validos, p = 0.5, alternative = "two.sided")$p.value
+
+# Resultados
+cat("RESULTADOS DE LA PRUEBA DE SIGNO\n")
+cat("--------------------------------\n")
+cat("Reducciones observadas (después - antes):", round(despues - antes, 1), "\n")
+cat("Valor hipotético de reducción:", -valor_hipotesis, "kg\n")
+cat("Número de observaciones:", n, "\n")
+cat("Casos con reducción > 4.5 kg:", sum((despues - antes) < -4.5), "\n")
+cat("Casos con reducción < 4.5 kg:", sum((despues - antes) > -4.5), "\n")
+cat("Empates (reducción exacta 4.5 kg):", sum((despues - antes) == -4.5), "\n")
+cat("Valor p:", format.pval(p.valor, digits = 4), "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(p.valor < alpha) {
+  cat("Rechazamos H0 (la reducción mediana NO ES de 4.5 kg)\n")
+  cat("Con α =", alpha, "existe evidencia suficiente (p =", format.pval(p.valor, digits = 4), ")\n")
+  cat("para contradecir la afirmación sobre la efectividad de la dieta.\n")
+} else {
+  cat("No rechazamos H0 (no hay evidencia contra reducción mediana de 4.5 kg)\n")
+  cat("Con α =", alpha, "los datos (p =", format.pval(p.valor, digits = 4), ")\n")
+  cat("son consistentes con la afirmación sobre la dieta.\n")
+}
+```
+
+### Ejercicio 16.7
+
+**Las siguientes cifras indican la presión sanguínea sistólica de 16 corredores antes y después de una carrera de 8 kilómetros:**
+
+| Corredor | Antes | Después |
+|---|---|---|
+| 1    | 158   | 164   |
+| 2    | 149   | 158   |
+| 3    | 160   | 163   |
+| 4    | 155   | 160   |
+| 5    | 164   | 172   |
+| 6    | 138   | 147   |
+| 7    | 163   | 167   |
+| 8    | 159   | 169   |
+| 9    | 165   | 173   |
+| 10   | 145   | 147   |
+| 11   | 150   | 156   |
+| 12   | 161   | 164   |
+| 13   | 132   | 133   |
+| 14   | 155   | 161   |
+| 15   | 146   | 154   |
+| 16   | 159   | 170   |
+
+**Objetivo:** Utilice una prueba de signo al nivel de significancia de 0.05 para probar la hipótesis nula de que correr 8 kilómetros aumenta la mediana de la presión sanguínea sistólica en 8 puntos contra la alternativa de que el aumento en la mediana es menor que 8 puntos.
+
+```{r}
+# Datos de presión sanguínea
+antes <- c(158, 149, 160, 155, 164, 138, 163, 159, 165, 145, 150, 161, 132, 155, 146, 159)
+despues <- c(164, 158, 163, 160, 172, 147, 167, 169, 173, 147, 156, 164, 133, 161, 154, 170)
+valor_hipotesis <- 8  # Aumento hipotético
+n <- length(antes)
+alpha <- 0.05
+
+# Calcular diferencias ajustadas (Después - Antes - 8)
+diferencias <- despues - antes - valor_hipotesis
+
+# Preparación para prueba de signo
+signos <- sign(diferencias[diferencias != 0])
+n_validos <- length(signos)
+
+# Conteo de signos
+positivos <- sum(signos == 1)   # Aumento > 8 puntos
+negativos <- sum(signos == -1)  # Aumento < 8 puntos
+empates <- n - n_validos        # Aumento = 8 puntos
+
+# Prueba de signo unilateral (H1: aumento < 8)
+p.valor <- binom.test(negativos, n_validos, p = 0.5, alternative = "greater")
+
+# Resultados
+cat("RESULTADOS DE LA PRUEBA DE SIGNO\n")
+cat("--------------------------------\n")
+cat("Aumentos observados (Después - Antes):", despues - antes, "\n")
+cat("Valor hipotético de aumento:", valor_hipotesis, "puntos\n")
+cat("Número de observaciones:", n, "\n")
+cat("Casos con aumento > 8 puntos:", positivos, "\n")
+cat("Casos con aumento < 8 puntos:", negativos, "\n")
+cat("Empates (aumento exacto 8 puntos):", empates, "\n")
+cat("Valor p:", p.valor$p.value, "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(p.valor$p.value < alpha) {
+  cat("Rechazamos H0 (el aumento mediano ES menor que 8 puntos)\n")
+  cat("Con α =", alpha, "existe evidencia suficiente (p =", p.valor$p.value, ")\n")
+  cat("para concluir que el aumento mediano es menor que 8 puntos.\n")
+} else {
+  cat("No rechazamos H0 (no hay evidencia de aumento mediano < 8 puntos)\n")
+  cat("Con α =", alpha, "los datos (p =", p.valor$p.value, ")\n")
+  cat("no contradicen la hipótesis de aumento mediano de 8 puntos.\n")
+}
+```
+
+### Ejercicio 16.9 (Análisis de datos del ejercicio 16.2)
+
+**Los siguientes datos representan el número de horas de vuelo de entrenamiento que reciben 18 estudiantes para piloto, de cierto instructor, antes de su primer vuelo solos:**
+
+9, 12, 18, 14, 12, 14, 12, 10, 16, 11, 9, 11, 13, 11, 13, 15, 13, 14
+
+**Objetivo:** Analizar los datos usando la prueba de rango con signo de Wilcoxon para evaluar si la mediana de horas de entrenamiento difiere significativamente de 12 horas (valor de referencia común en la industria).
+
+```{r}
+# Datos de horas de entrenamiento
+horas <- c(9, 12, 18, 14, 12, 14, 12, 10, 16, 11, 9, 11, 13, 11, 13, 15, 13, 14)
+valor_referencia <- 12
+alpha <- 0.05
+
+# Prueba de Wilcoxon para una muestra (equivalente a prueba de rangos con signo)
+resultado <- wilcox.test(horas, mu = valor_referencia, alternative = "two.sided", exact = FALSE)
+
+# Resultados descriptivos
+cat("DESCRIPTIVOS\n")
+cat("------------\n")
+cat("Horas de entrenamiento:", paste(sort(horas), collapse = ", "), "\n")
+cat("Mediana observada:", median(horas), "horas\n")
+cat("Valor de referencia:", valor_referencia, "horas\n\n")
+
+# Resultados de la prueba
+cat("RESULTADOS DE LA PRUEBA DE RANGO CON SIGNO\n")
+cat("------------------------------------------\n")
+cat("Estadístico V de Wilcoxon:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(resultado$p.value < alpha) {
+  cat("Rechazamos H0 (la mediana de horas de entrenamiento DIFIERE de 12 horas)\n")
+  cat("Con α =", alpha, "existe evidencia suficiente (p =", round(resultado$p.value, 4), ")\n")
+  cat("para concluir que la mediana no es igual a 12 horas.\n")
+} else {
+  cat("No rechazamos H0 (no hay evidencia contra mediana = 12 horas)\n")
+  cat("Con α =", alpha, "los datos (p =", round(resultado$p.value, 4), ")\n")
+  cat("son consistentes con una mediana de 12 horas de entrenamiento.\n")
+}
+```
+
+### Ejercicio 16.11 (Análisis de datos del ejercicio 16.5)
+
+**Datos de pesos antes y después de seguir una dieta durante 2 semanas:**
+
+| Mujer | Peso antes | Peso después |
+|---|---|---|
+| 1    | 58.5    | 60.0    |
+| 2    | 60.3    | 54.9    |
+| 3    | 61.7    | 58.1    |
+| 4    | 69.0    | 62.1    |
+| 5    | 64.0    | 58.5    |
+| 6    | 62.6    | 59.9    |
+| 7    | 56.7    | 54.4    |
+| 8    | 63.6    | 60.2    |
+| 9    | 68.2    | 62.3    |
+| 10   | 59.4    | 58.7    |
+
+**Objetivo:** Utilizar la prueba de rango con signo de Wilcoxon para evaluar si la reducción mediana de peso es de 4.5 kg (H0: Mediana de diferencia = -4.5 kg vs H1: Mediana de diferencia ≠ -4.5 kg) con α = 0.05.
+
+```{r}
+# Datos de pesos
+antes <- c(58.5, 60.3, 61.7, 69.0, 64.0, 62.6, 56.7, 63.6, 68.2, 59.4)
+despues <- c(60.0, 54.9, 58.1, 62.1, 58.5, 59.9, 54.4, 60.2, 62.3, 58.7)
+valor_hipotesis <- -4.5  # Reducción hipotética
+alpha <- 0.05
+
+# Calcular diferencias ajustadas (Después - Antes - (-4.5))
+diferencias <- despues - antes - valor_hipotesis
+
+# Prueba de Wilcoxon para una muestra (prueba de rangos con signo)
+resultado <- wilcox.test(diferencias, mu = 0, alternative = "two.sided", exact = FALSE)
+
+# Resultados descriptivos
+cat("DESCRIPTIVOS\n")
+cat("------------\n")
+cat("Reducciones observadas (kg):", round(despues - antes, 2), "\n")
+cat("Mediana de reducción observada:", round(median(despues - antes), 2), "kg\n")
+cat("Reducción hipotética:", -valor_hipotesis, "kg\n\n")
+
+# Resultados de la prueba
+cat("RESULTADOS DE LA PRUEBA DE RANGO CON SIGNO\n")
+cat("------------------------------------------\n")
+cat("Estadístico V de Wilcoxon:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(resultado$p.value < alpha) {
+  cat("Rechazamos H0 (la reducción mediana DIFIERE de 4.5 kg)\n")
+  cat("Con α =", alpha, "existe evidencia suficiente (p =", round(resultado$p.value, 4), ")\n")
+  cat("para contradecir la afirmación sobre la efectividad de la dieta.\n")
+} else {
+  cat("No rechazamos H0 (no hay evidencia contra reducción mediana de 4.5 kg)\n")
+  cat("Con α =", alpha, "los datos (p =", round(resultado$p.value, 4), ")\n")
+  cat("son consistentes con la afirmación sobre la dieta.\n")
+}
+```
+
+### Ejercicio 16.13 (Análisis de datos del ejercicio 16.7)
+
+**Presión sanguínea sistólica de 16 corredores antes y después de una carrera de 8 km:**
+
+| Corredor | Antes | Después |
+|---|---|---|
+| 1    | 158   | 164   |
+| 2    | 149   | 158   |
+| 3    | 160   | 163   |
+| 4    | 155   | 160   |
+| 5    | 164   | 172   |
+| 6    | 138   | 147   |
+| 7    | 163   | 167   |
+| 8    | 159   | 169   |
+| 9    | 165   | 173   |
+| 10   | 145   | 147   |
+| 11   | 150   | 156   |
+| 12   | 161   | 164   |
+| 13   | 132   | 133   |
+| 14   | 155   | 161   |
+| 15   | 146   | 154   |
+| 16   | 159   | 170   |
+
+**Objetivo:** Utilizar la prueba de rango con signo de Wilcoxon para evaluar si el aumento mediano de presión sanguínea es de 8 puntos (H0: Mediana de aumento = 8 vs H1: Mediana de aumento < 8) con α = 0.05.
+
+```{r}
+# Datos de presion sanguinea
+antes <- c(158, 149, 160, 155, 164, 138, 163, 159, 165, 145, 150, 161, 132, 155, 146, 159)
+despues <- c(164, 158, 163, 160, 172, 147, 167, 169, 173, 147, 156, 164, 133, 161, 154, 170)
+valor_hipotesis <- 8  # Aumento hipotético
+alpha <- 0.05
+
+# Calcular diferencias ajustadas (Después - Antes - 8)
+diferencias <- despues - antes - valor_hipotesis
+
+# Prueba de Wilcoxon para una muestra (prueba de rangos con signo)
+resultado <- wilcox.test(diferencias, mu = 0, alternative = "less", exact = FALSE)
+
+# Resultados descriptivos
+cat("DESCRIPTIVOS\n")
+cat("------------\n")
+cat("Aumentos observados (Después - Antes):", despues - antes, "\n")
+cat("Mediana de aumento observado:", median(despues - antes), "puntos\n")
+cat("Aumento hipotético:", valor_hipotesis, "puntos\n\n")
+
+# Resultados de la prueba
+cat("RESULTADOS DE LA PRUEBA DE RANGO CON SIGNO\n")
+cat("------------------------------------------\n")
+cat("Estadístico V de Wilcoxon:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(resultado$p.value < alpha) {
+  cat("Rechazamos H0 (el aumento mediano ES menor que 8 puntos)\n")
+  cat("Con α =", alpha, "existe evidencia suficiente (p =", round(resultado$p.value, 4), ")\n")
+  cat("para concluir que el aumento mediano es menor que 8 puntos.\n")
+} else {
+  cat("No rechazamos H0 (no hay evidencia de aumento mediano < 8 puntos)\n")
+  cat("Con α =", alpha, "los datos (p =", round(resultado$p.value, 4), ")\n")
+  cat("no contradicen la hipótesis de aumento mediano de 8 puntos.\n")
+}
+```
+
+### Ejercicio 16.15
+
+**Contenido de alquitrán (mg) en dos marcas de cigarrillos:**
+
+Marca A: 12, 9, 13, 11, 14  
+Marca B: 8, 10, 7
+
+**Objetivo:** Utilizar la prueba de suma de rangos de Wilcoxon (Mann-Whitney) con α = 0.05 para evaluar si el contenido de alquitrán de la marca B es significativamente menor que el de la marca A.
+
+```{r}
+# Datos de contenido de alquitrán
+marca_A <- c(12, 9, 13, 11, 14)
+marca_B <- c(8, 10, 7)
+alpha <- 0.05
+
+# Prueba de Mann-Whitney/Wilcoxon
+resultado <- wilcox.test(marca_B, marca_A, alternative = "less", exact = FALSE)
+
+# Resultados descriptivos
+cat("DESCRIPTIVOS\n")
+cat("------------\n")
+cat("Marca A (mg):", marca_A, "\n")
+cat("Mediana A:", median(marca_A), "mg\n")
+cat("Marca B (mg):", marca_B, "\n")
+cat("Mediana B:", median(marca_B), "mg\n\n")
+
+# Resultados de la prueba
+cat("RESULTADOS DE LA PRUEBA\n")
+cat("-----------------------\n")
+cat("Estadístico W:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(resultado$p.value < alpha) {
+  cat("Rechazamos H0 (p =", round(resultado$p.value, 4), ")\n")
+  cat("Existe evidencia estadística para apoyar la afirmación de que\n")
+  cat("el contenido de alquitrán de la marca B es menor que el de la marca A.\n")
+} else {
+  cat("No rechazamos H0 (p =", round(resultado$p.value, 4), ")\n")
+  cat("No hay evidencia suficiente para concluir que el contenido de\n")
+  cat("alquitrán de la marca B sea menor que el de la marca A.\n")
+}
+```
+
+### Ejercicio 16.17
+
+**Horas de operación de dos tipos de calculadoras científicas:**
+
+Calculadora A: 5.5, 5.6, 6.3, 4.6, 5.3, 5.0, 6.2, 5.8, 5.1  
+Calculadora B: 3.8, 4.8, 4.3, 4.2, 4.0, 4.9, 4.5, 5.2, 4.5
+
+**Objetivo:** Utilizar la prueba de suma de rangos de Wilcoxon con α = 0.01 para evaluar si la calculadora A opera más tiempo que la B.
+
+```{r}
+# Datos de horas de operación
+calc_A <- c(5.5, 5.6, 6.3, 4.6, 5.3, 5.0, 6.2, 5.8, 5.1)
+calc_B <- c(3.8, 4.8, 4.3, 4.2, 4.0, 4.9, 4.5, 5.2, 4.5)
+alpha <- 0.01
+
+# Prueba de Mann-Whitney/Wilcoxon
+resultado <- wilcox.test(calc_A, calc_B, alternative = "greater", exact = FALSE)
+
+# Resultados descriptivos
+cat("DESCRIPTIVOS\n")
+cat("------------\n")
+cat("Calculadora A (horas):", calc_A, "\n")
+cat("Mediana A:", median(calc_A), "horas\n")
+cat("Calculadora B (horas):", calc_B, "\n")
+cat("Mediana B:", median(calc_B), "horas\n\n")
+
+# Resultados de la prueba
+cat("RESULTADOS DE LA PRUEBA\n")
+cat("-----------------------\n")
+cat("Estadístico W:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(resultado$p.value < alpha) {
+  cat("Rechazamos H0 (p =", round(resultado$p.value, 4), ")\n")
+  cat("Existe evidencia estadística (α = 0.01) de que la calculadora A\n") 
+  cat("opera más tiempo que la B con una carga completa.\n")
+} else {
+  cat("No rechazamos H0 (p =", round(resultado$p.value, 4), ")\n")
+  cat("No hay evidencia suficiente (α = 0.01) para concluir que la\n")
+  cat("calculadora A opere más tiempo que la B.\n")
+}
+```
+
+### Ejercicio 16.19
+
+**Calificaciones de examen final de estudiantes:**
+
+Con instrucción adicional: 87, 69, 78, 91, 80  
+Sin instrucción adicional: 75, 88, 64, 82, 93, 79, 67
+
+**Objetivo:** Utilizar la prueba de suma de rangos de Wilcoxon con α = 0.05 para evaluar si la instrucción adicional afecta las calificaciones promedio.
+
+```{r}
+# Datos de calificaciones
+con_instruccion <- c(87, 69, 78, 91, 80)
+sin_instruccion <- c(75, 88, 64, 82, 93, 79, 67)
+alpha <- 0.05
+
+# Prueba de Mann-Whitney/Wilcoxon
+resultado <- wilcox.test(con_instruccion, sin_instruccion, exact = FALSE)
+
+# Resultados descriptivos
+cat("DESCRIPTIVOS\n")
+cat("------------\n")
+cat("Con instrucción:", con_instruccion, "\n")
+cat("Mediana:", median(con_instruccion), "\n")
+cat("Sin instrucción:", sin_instruccion, "\n")
+cat("Mediana:", median(sin_instruccion), "\n\n")
+
+# Resultados de la prueba
+cat("RESULTADOS DE LA PRUEBA\n")
+cat("-----------------------\n")
+cat("Estadístico W:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(resultado$p.value < alpha) {
+  cat("Rechazamos H0 (p =", round(resultado$p.value, 4), ")\n")
+  cat("Existe evidencia de diferencia significativa en las calificaciones\n") 
+  cat("entre los grupos con y sin instrucción adicional.\n")
+} else {
+  cat("No rechazamos H0 (p =", round(resultado$p.value, 4), ")\n")
+  cat("No hay evidencia de diferencia significativa en las calificaciones\n")
+  cat("entre los grupos con y sin instrucción adicional.\n")
+}
+```
+
+### Ejercicio 16.21
+
+**Tiempos de operación (horas) de tres tipos de calculadoras:**
+
+Calculadora A: 4.9, 4.6, 5.5, 5.8  
+Calculadora B: 6.1, 5.2, 5.4, 5.5  
+Calculadora C: 4.3, 6.2, 6.4, 6.8, 5.6, 5.2, 6.5, 6.3, 6.6
+
+**Objetivo:** Utilizar la prueba de Kruskal-Wallis con α = 0.01 para evaluar si existen diferencias en los tiempos de operación entre las tres calculadoras.
+
+```{r}
+# Datos de tiempos de operación
+calc_A <- c(4.9, 4.6, 5.5, 5.8)
+calc_B <- c(6.1, 5.2, 5.4, 5.5)
+calc_C <- c(4.3, 6.2, 6.4, 6.8, 5.6, 5.2, 6.5, 6.3, 6.6)
+alpha <- 0.01
+
+# Preparación de datos para Kruskal-Wallis
+tiempos <- c(calc_A, calc_B, calc_C)
+grupos <- factor(rep(c("A", "B", "C"), times = c(length(calc_A), length(calc_B), length(calc_C))))
+
+# Prueba de Kruskal-Wallis
+resultado <- kruskal.test(tiempos ~ grupos)
+
+# Resultados descriptivos
+cat("DESCRIPTIVOS\n")
+cat("------------\n")
+cat("Calculadora A:", calc_A, "\n")
+cat("Mediana A:", median(calc_A), "horas\n")
+cat("Calculadora B:", calc_B, "\n")
+cat("Mediana B:", median(calc_B), "horas\n")
+cat("Calculadora C:", calc_C, "\n")
+cat("Mediana C:", median(calc_C), "horas\n\n")
+
+# Resultados de la prueba
+cat("RESULTADOS DE LA PRUEBA\n")
+cat("-----------------------\n")
+cat("Estadístico H:", resultado$statistic, "\n")
+cat("Valor p:", resultado$p.value, "\n\n")
+
+# Conclusión
+cat("CONCLUSIÓN\n")
+cat("----------\n")
+if(resultado$p.value < alpha) {
+  cat("Rechazamos H0 (p =", round(resultado$p.value, 4), ")\n")
+  cat("Existen diferencias significativas en los tiempos de operación\n")
+  cat("entre al menos dos de las calculadoras (α = 0.01).\n")
+} else {
+  cat("No rechazamos H0 (p =", round(resultado$p.value, 4), ")\n")
+  cat("No hay evidencia de diferencias significativas en los tiempos\n")
+  cat("de operación entre las calculadoras (α = 0.01).\n")
+}
+```
+
+
+
+# Consultas
+
+## Obtención de los estimadores $\beta_0$ y $\beta_1$ en regresión lineal simple
+
+### Planteamiento
+
+Sea el modelo de regresión lineal simple
+\[
+Y_i=\beta_0+\beta_1 x_i+\varepsilon_i,\qquad i=1,\dots,n,
+\]
+y la **suma de cuadrados de los residuos (SCE)**:
+\[
+S(\beta_0,\beta_1)\;=\;\sum_{i=1}^n\bigl( Y_i-\beta_0-\beta_1 x_i \bigr)^2.
+\]
+
+Buscamos \((\hat\beta_0,\hat\beta_1)\) que minimicen \(S(\beta_0,\beta_1)\):
+\[
+(\hat\beta_0,\hat\beta_1)=\arg\min_{\beta_0,\beta_1}\;S(\beta_0,\beta_1).
+\]
+
+### Derivadas parciales y ecuaciones normales
+
+Sea \(u_i(\beta_0,\beta_1)=Y_i-\beta_0-\beta_1x_i\). Entonces
+\[
+S(\beta_0,\beta_1)=\sum_{i=1}^n u_i^2.
+\]
+
+**1) Derivada respecto de \(\beta_0\)**
+
+\[
+\frac{\partial S}{\partial \beta_0}
+=\sum_{i=1}^n 2u_i\frac{\partial u_i}{\partial \beta_0}
+=\sum_{i=1}^n 2u_i(-1)
+=-2\sum_{i=1}^n (Y_i-\beta_0-\beta_1 x_i).
+\]
+
+Igualando a cero y dividiendo por \(-2\):
+\[
+\sum_{i=1}^n (Y_i-\beta_0-\beta_1 x_i)=0
+\;\;\Longrightarrow\;\;
+n\beta_0+\beta_1\sum_{i=1}^n x_i=\sum_{i=1}^n Y_i.
+\tag{E1}
+\]
+
+**2) Derivada respecto de \(\beta_1\)**
+
+\[
+\frac{\partial S}{\partial \beta_1}
+=\sum_{i=1}^n 2u_i\frac{\partial u_i}{\partial \beta_1}
+=\sum_{i=1}^n 2u_i(-x_i)
+=-2\sum_{i=1}^n x_i(Y_i-\beta_0-\beta_1 x_i).
+\]
+
+Igualando a cero y dividiendo por \(-2\):
+\[
+\sum_{i=1}^n x_i(Y_i-\beta_0-\beta_1 x_i)=0
+\;\;\Longrightarrow\;\;
+\beta_0\sum_{i=1}^n x_i+\beta_1\sum_{i=1}^n x_i^2=\sum_{i=1}^n x_iY_i.
+\tag{E2}
+\]
+
+Las ecuaciones (E1)–(E2) son las **ecuaciones normales**.
+
+### Resolviendo el sistema
+
+Denotemos
+\[
+\bar X=\frac{1}{n}\sum_{i=1}^n x_i,\qquad
+\bar Y=\frac{1}{n}\sum_{i=1}^n Y_i.
+\]
+
+De (E1):
+\[
+\beta_0=\bar Y-\beta_1\bar X. \tag{*}
+\]
+
+Sustituyendo \((*)\) en (E2):
+\[
+(\bar Y-\beta_1\bar X)\sum_{i=1}^n x_i+\beta_1\sum_{i=1}^n x_i^2=\sum_{i=1}^n x_iY_i.
+\]
+
+Como \(\sum_{i=1}^n x_i=n\bar X\), se obtiene
+\[
+n\bar X\,\bar Y-\beta_1 n\bar X^2+\beta_1\sum_{i=1}^n x_i^2=\sum_{i=1}^n x_iY_i,
+\]
+\[
+\beta_1\Bigl(\sum_{i=1}^n x_i^2-n\bar X^2\Bigr)
+=\sum_{i=1}^n x_iY_i-n\bar X\,\bar Y.
+\]
+
+Definimos las cantidades centradas
+\[
+S_{xx}=\sum_{i=1}^n (x_i-\bar X)^2=\sum_{i=1}^n x_i^2-n\bar X^2,
+\]
+\[
+S_{xy}=\sum_{i=1}^n (x_i-\bar X)(Y_i-\bar Y)
+=\sum_{i=1}^n x_iY_i-n\bar X\,\bar Y.
+\]
+
+Entonces
+\[
+\boxed{\;\hat\beta_1=\dfrac{S_{xy}}{S_{xx}}\;}
+\]
+y, usando \((*)\),
+\[
+\boxed{\;\hat\beta_0=\bar Y-\hat\beta_1\,\bar X\;}.
+\]

@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197 d17.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Practica_Colas", "Practica_Colas\Practica_Colas.vcxproj", "{A54C3211-B3FE-4E6D-B750-7B6A489851CC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A54C3211-B3FE-4E6D-B750-7B6A489851CC}.Debug|x64.ActiveCfg = Debug|x64
+		{A54C3211-B3FE-4E6D-B750-7B6A489851CC}.Debug|x64.Build.0 = Debug|x64
+		{A54C3211-B3FE-4E6D-B750-7B6A489851CC}.Debug|x86.ActiveCfg = Debug|Win32
+		{A54C3211-B3FE-4E6D-B750-7B6A489851CC}.Debug|x86.Build.0 = Debug|Win32
+		{A54C3211-B3FE-4E6D-B750-7B6A489851CC}.Release|x64.ActiveCfg = Release|x64
+		{A54C3211-B3FE-4E6D-B750-7B6A489851CC}.Release|x64.Build.0 = Release|x64
+		{A54C3211-B3FE-4E6D-B750-7B6A489851CC}.Release|x86.ActiveCfg = Release|Win32
+		{A54C3211-B3FE-4E6D-B750-7B6A489851CC}.Release|x86.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {82F325C5-4258-42B3-80F4-47B3A402907B}
+	EndGlobalSection
+EndGlobal

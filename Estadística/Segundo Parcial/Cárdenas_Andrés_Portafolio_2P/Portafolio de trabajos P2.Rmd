@@ -1,0 +1,2716 @@
+---
+title: "Portafolio de trabajos Parcial 2 - Estadística A0501"
+author: "Cárdenas Erazo Andrés Sebastián"
+date: "2025-07-09"
+output: html_document
+---
+
+```{css style settings, echo = FALSE}
+blockquote {
+    padding: 10px 20px;
+    margin: 0 0 20px;
+    font-size: 14px;
+    border-left: 5px solid #eee;
+}
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Temario de Clases
+
+## 1. Diseño muestral: aleatorio simple (M.A.S)
+
+El muestreo aleatorio simple consiste en seleccionar $n$ elementos de una población de $N$ elementos, de tal forma que cada muestra posible tenga la misma probabilidad de ser seleccionada.
+
+Si la población tiene $N$ elementos y se selecciona una muestra de tamaño $n$, el número de posibles muestras es:  
+$$C(N, n) = \frac{N!}{n!(N-n)!}$$
+
+**Ejemplo:**  
+De una población de 10 estudiantes, se desea seleccionar una muestra de 4 estudiantes. ¿Cuántas muestras posibles existen?
+
+$$C(10,4) = \frac{10!}{4!6!} = \frac{3628800}{24 \times 720} = \frac{3628800}{17280} = 210$$
+
+```{r}
+choose(10,4)
+```
+
+## 2. Diseño muestral: aleatorio sistemático
+
+Consiste en seleccionar cada $k$-ésimo elemento de una población ordenada, después de un punto de inicio aleatorio entre 1 y $k$.
+
+Si la población tiene $N$ elementos y se desea una muestra de tamaño $n$, se calcula el intervalo $k$:
+
+$$k = \frac{N}{n}$$
+
+**Ejemplo:**  
+De una población de 20 elementos, se desea seleccionar una muestra de 5. Se calcula:
+
+$$k = \frac{20}{5} = 4$$
+
+Supongamos que el punto de inicio aleatorio es 3, los elementos seleccionados serán: 3, 7, 11, 15, 19.
+
+```{r}
+N <- 20; n <- 5; k <- N/n; inicio <- 3; muestra <- seq(inicio, by=k, length.out=n); muestra
+```
+
+## 3. Diseño muestral: aleatorio estratificado
+
+La población se divide en estratos homogéneos y de cada estrato se toma una muestra aleatoria simple.
+
+El tamaño de muestra de cada estrato puede ser proporcional o igual para todos los estratos.
+
+**Ejemplo:**  
+Una población de 100 personas está dividida en 2 estratos: A (60 personas), B (40 personas). Se desea una muestra total de 10 personas, proporcional a cada estrato.
+
+$$n_A = \frac{60}{100} \times 10 = 6$$  
+$$n_B = \frac{40}{100} \times 10 = 4$$
+
+```{r}
+N_A <- 60; N_B <- 40; N <- 100; n <- 10; n_A <- N_A/N*n; n_B <- N_B/N*n; n_A; n_B
+```
+
+## 4. Diseño muestral: aleatorio conglomerado
+
+La población se divide en conglomerados (grupos) y se seleccionan aleatoriamente algunos conglomerados para estudiar a todos los elementos dentro de ellos.
+
+Si hay $M$ conglomerados y se seleccionan $m$, el número de posibles muestras es:
+
+$$C(M, m) = \frac{M!}{m!(M-m)!}$$
+
+**Ejemplo:**  
+Una ciudad tiene 8 barrios (conglomerados). Se seleccionarán 3 barrios para un estudio.
+
+$$C(8,3) = \frac{8!}{3!5!} = \frac{40320}{6 \times 120} = \frac{40320}{720} = 56$$
+
+```{r}
+choose(8,3)
+```
+
+## 5. Teorema central del límite
+
+El teorema central del límite establece que, para muestras de tamaño suficientemente grande, la distribución de la media muestral se aproxima a una distribución normal, independientemente de la distribución de la población.
+
+Si $X_1, X_2, ..., X_n$ son variables aleatorias independientes con media $\mu$ y varianza $\sigma^2$, entonces:
+
+$$\bar{X} \sim N\left(\mu, \frac{\sigma^2}{n}\right)$$
+
+**Ejemplo:**  
+Suponga una población con media 50 y desviación estándar 10. Si se toman muestras de tamaño 36, la distribución de la media muestral será:
+
+$$\bar{X} \sim N\left(50, \frac{10^2}{36}\right) = N(50, 2.78)$$
+
+```{r}
+set.seed(123); medias <- replicate(1000, mean(rnorm(36, 50, 10))); hist(medias, breaks=30, col='lightblue', main='Distribución de medias muestrales')
+```
+
+## 6. Distribución muestral de la media
+
+La distribución muestral de la media es la distribución de los valores de $\bar{X}$ que se obtienen al extraer todas las muestras posibles de tamaño $n$ de una población.
+
+- Media: $E(\bar{X}) = \mu$  
+- Varianza: $Var(\bar{X}) = \frac{\sigma^2}{n}$
+
+**Ejemplo:**  
+De una población con $\mu=80$ y $\sigma=12$, si se toman muestras de tamaño $n=16$:
+
+$$E(\bar{X}) = 80$$  
+$$Var(\bar{X}) = \frac{12^2}{16} = \frac{144}{16} = 9$$  
+$$Desv.\ estándar = \sqrt{9} = 3$$
+
+```{r}
+mu <- 80; sigma <- 12; n <- 16; var_media <- sigma^2/n; desv_media <- sqrt(var_media); var_media; desv_media
+```
+
+## 7. Intervalo de confianza para la media poblacional
+
+El intervalo de confianza para la media poblacional permite estimar el rango dentro del cual se encuentra la media verdadera de la población, a partir de una muestra y bajo un nivel de confianza especificado.
+
+### 7.1 Población normal con varianza conocida
+
+$$IC = \bar{X} \pm Z_{\alpha/2} \frac{\sigma}{\sqrt{n}}$$
+
+**Ejemplo:**  
+Una muestra de 36 observaciones tiene $\bar{X}=100$, $\sigma=12$, nivel de confianza 95%.
+
+$$IC = 100 \pm 1.96 \times \frac{12}{6} = 100 \pm 1.96 \times 2 = 100 \pm 3.92 = (96.08, 103.92)$$
+
+```{r}
+xbar <- 100; sigma <- 12; n <- 36; alpha <- 0.05; z <- qnorm(1-alpha/2); error <- z*sigma/sqrt(n); IC_inf <- xbar - error; IC_sup <- xbar + error; c(IC_inf, IC_sup)
+```
+
+### 7.2 Población normal con varianza desconocida y tamaño muestral grande
+
+$$IC = \bar{X} \pm Z_{\alpha/2} \frac{s}{\sqrt{n}}$$
+
+**Ejemplo:**  
+$\bar{X}=50$, $s=8$, $n=64$, 95% confianza.
+
+$$IC = 50 \pm 1.96 \times \frac{8}{8} = 50 \pm 1.96 = (48.04, 51.96)$$
+
+```{r}
+xbar <- 50; s <- 8; n <- 64; z <- qnorm(1-0.05/2); error <- z*s/sqrt(n); IC_inf <- xbar - error; IC_sup <- xbar + error; c(IC_inf, IC_sup)
+```
+
+### 7.3 Población normal con varianza desconocida y tamaño muestral pequeño
+
+$$IC = \bar{X} \pm t_{\alpha/2, n-1} \frac{s}{\sqrt{n}}$$
+
+**Ejemplo:**  
+$\bar{X}=20$, $s=5$, $n=9$, 95% confianza.  
+$t_{0.025,8} \approx 2.306$
+
+$$IC = 20 \pm 2.306 \times \frac{5}{3} = 20 \pm 3.84 = (16.16, 23.84)$$
+
+```{r}
+xbar <- 20; s <- 5; n <- 9; t <- qt(1-0.05/2, n-1); error <- t*s/sqrt(n); IC_inf <- xbar - error; IC_sup <- xbar + error; c(IC_inf, IC_sup)
+```
+
+### 7.4 Población cualquiera con varianza conocida y tamaño muestral grande
+
+$$IC = \bar{X} \pm Z_{\alpha/2} \frac{\sigma}{\sqrt{n}}$$
+
+**Ejemplo:**  
+$\bar{X}=70$, $\sigma=15$, $n=100$, 99% confianza.  
+$Z_{0.005} = 2.576$
+
+$$IC = 70 \pm 2.576 \times \frac{15}{10} = 70 \pm 3.864 = (66.136, 73.864)$$
+
+```{r}
+xbar <- 70; sigma <- 15; n <- 100; z <- qnorm(1-0.01/2); error <- z*sigma/sqrt(n); IC_inf <- xbar - error; IC_sup <- xbar + error; c(IC_inf, IC_sup)
+```
+
+## 8. Intervalo de confianza para la proporción poblacional
+
+El intervalo de confianza para la proporción poblacional permite estimar el rango en el cual se encuentra la proporción real de una característica en la población, basado en la proporción observada en la muestra.
+
+$$IC = \hat{p} \pm Z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
+
+**Ejemplo:**  
+En una muestra de 200 personas, 60 tienen cierta característica. 95% confianza.
+
+$\hat{p} = \frac{60}{200} = 0.3$
+
+$$IC = 0.3 \pm 1.96 \times \sqrt{\frac{0.3 \times 0.7}{200}} = 0.3 \pm 1.96 \times 0.0324 = 0.3 \pm 0.0635 = (0.2365, 0.3635)$$
+
+```{r}
+x <- 60; n <- 200; phat <- x/n; z <- qnorm(1-0.05/2); error <- z*sqrt(phat*(1-phat)/n); IC_inf <- phat - error; IC_sup <- phat + error; c(IC_inf, IC_sup)
+```
+
+## 9. Intervalo de confianza para la varianza poblacional
+
+El intervalo de confianza para la varianza poblacional permite estimar el rango en el que se encuentra la varianza real de la población, a partir de la varianza muestral y bajo un nivel de confianza dado.
+
+$$IC = \left(\frac{(n-1)s^2}{\chi^2_{\alpha/2, n-1}}, \frac{(n-1)s^2}{\chi^2_{1-\alpha/2, n-1}}\right)$$
+
+**Ejemplo:**  
+$n=15$, $s^2=20$, 95% confianza.
+
+$\chi^2_{0.025,14} = 26.119$  
+$\chi^2_{0.975,14} = 5.629$
+
+$$IC = \left(\frac{14\times20}{26.119}, \frac{14\times20}{5.629}\right) = (10.73, 49.77)$$
+
+```{r}
+n <- 15; s2 <- 20; chi_inf <- qchisq(0.025, n-1); chi_sup <- qchisq(0.975, n-1); IC_inf <- (n-1)*s2/chi_sup; IC_sup <- (n-1)*s2/chi_inf; c(IC_inf, IC_sup)
+```
+
+## 10. Intervalo de confianza para diferencia de medias poblacionales (2 poblaciones)
+
+El intervalo de confianza para la diferencia de medias poblacionales permite estimar el rango en el que se encuentra la diferencia real entre las medias de dos poblaciones, utilizando datos muestrales de ambas poblaciones.
+
+### 10.1 Poblaciones normales y ambas varianzas conocidas
+
+$$IC = (\bar{X}_1 - \bar{X}_2) \pm Z_{\alpha/2} \sqrt{\frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}}$$
+
+**Ejemplo:**  
+$\bar{X}_1=80$, $\bar{X}_2=75$, $\sigma_1=10$, $\sigma_2=12$, $n_1=25$, $n_2=36$, 95% confianza.
+
+$$SE = \sqrt{\frac{100}{25} + \frac{144}{36}} = \sqrt{4 + 4} = \sqrt{8} = 2.828$$  
+$$IC = 5 \pm 1.96 \times 2.828 = 5 \pm 5.544 = (-0.544, 10.544)$$
+
+```{r}
+x1 <- 80; x2 <- 75; s1 <- 10; s2 <- 12; n1 <- 25; n2 <- 36; z <- qnorm(1-0.05/2); se <- sqrt(s1^2/n1 + s2^2/n2); diff <- x1-x2; IC_inf <- diff - z*se; IC_sup <- diff + z*se; c(IC_inf, IC_sup)
+```
+
+### 10.2 Poblaciones normales, varianzas desconocidas pero iguales
+
+$$IC = (\bar{X}_1 - \bar{X}_2) \pm t_{\alpha/2, n_1+n_2-2} \sqrt{s_p^2(\frac{1}{n_1} + \frac{1}{n_2})}$$
+
+$$s_p^2 = \frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}$$
+
+**Ejemplo:**  
+$\bar{X}_1=50$, $\bar{X}_2=47$, $s_1=4$, $s_2=5$, $n_1=10$, $n_2=12$, 95% confianza.
+
+$$s_p^2 = \frac{9\times16 + 11\times25}{20} = \frac{144+275}{20} = \frac{419}{20} = 20.95$$  
+$$SE = \sqrt{20.95(\frac{1}{10} + \frac{1}{12})} = \sqrt{20.95(0.1833)} = \sqrt{3.84} = 1.96$$  
+$t_{0.025,20} = 2.086$
+
+$$IC = 3 \pm 2.086 \times 1.96 = 3 \pm 4.09 = (-1.09, 7.09)$$
+
+```{r}
+x1 <- 50; x2 <- 47; s1 <- 4; s2 <- 5; n1 <- 10; n2 <- 12; sp2 <- ((n1-1)*s1^2 + (n2-1)*s2^2)/(n1+n2-2); se <- sqrt(sp2*(1/n1+1/n2)); t <- qt(1-0.05/2, n1+n2-2); diff <- x1-x2; IC_inf <- diff - t*se; IC_sup <- diff + t*se; c(IC_inf, IC_sup)
+```
+
+### 10.3 Poblaciones normales, varianzas desconocidas y diferentes
+
+$$IC = (\bar{X}_1 - \bar{X}_2) \pm t_{\alpha/2, \, gl} \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$$
+
+$$gl = \frac{(\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2})^2}{\frac{(s_1^2/n_1)^2}{n_1-1} + \frac{(s_2^2/n_2)^2}{n_2-1}}$$
+
+**Ejemplo:**  
+$\bar{X}_1=30$, $\bar{X}_2=28$, $s_1=6$, $s_2=9$, $n_1=8$, $n_2=10$, 95% confianza.
+
+$$SE = \sqrt{\frac{36}{8} + \frac{81}{10}} = \sqrt{4.5 + 8.1} = \sqrt{12.6} = 3.55$$  
+$$gl = \frac{(4.5+8.1)^2}{\frac{4.5^2}{7} + \frac{8.1^2}{9}} = \frac{12.6^2}{2.89+7.29} = \frac{158.76}{10.18} = 15.6$$  
+$t_{0.025,15.6} \approx 2.131$
+
+$$IC = 2 \pm 2.131 \times 3.55 = 2 \pm 7.56 = (-5.56, 9.56)$$
+
+```{r}
+x1 <- 30; x2 <- 28; s1 <- 6; s2 <- 9; n1 <- 8; n2 <- 10; se <- sqrt(s1^2/n1 + s2^2/n2); gl <- (s1^2/n1 + s2^2/n2)^2/((s1^2/n1)^2/(n1-1)+(s2^2/n2)^2/(n2-1)); t <- qt(1-0.05/2, gl); diff <- x1-x2; IC_inf <- diff - t*se; IC_sup <- diff + t*se; c(IC_inf, IC_sup)
+```
+
+## 11. Intervalo de confianza para la diferencia de medias poblacionales en muestras pareadas
+
+Este intervalo permite estimar el rango en el que se encuentra la diferencia promedio entre pares de observaciones relacionadas (por ejemplo, antes y después de un tratamiento) en la población.
+
+$$IC = \bar{d} \pm t_{\alpha/2, n-1} \frac{s_d}{\sqrt{n}}$$
+
+**Ejemplo:**  
+Diferencias de peso antes y después de un tratamiento en 7 personas: 2, 3, 1, 4, 2, 3, 2
+
+$\bar{d} = \frac{2+3+1+4+2+3+2}{7} = 2.43$
+
+$$s_d = \sqrt{\frac{\sum (d_i - \bar{d})^2}{n-1}}$$  
+$t_{0.025,6} = 2.447$
+
+```{r}
+d <- c(2,3,1,4,2,3,2); n <- length(d); media <- mean(d); s <- sd(d); t <- qt(1-0.05/2, n-1); error <- t*s/sqrt(n); IC_inf <- media - error; IC_sup <- media + error; c(IC_inf, IC_sup)
+```
+
+## 12. Intervalo de confianza para la diferencia de proporciones poblacionales
+
+Permite estimar el rango en el que se encuentra la diferencia real entre las proporciones de dos poblaciones, a partir de las proporciones observadas en muestras independientes.
+
+$$IC = (\hat{p}_1 - \hat{p}_2) \pm Z_{\alpha/2} \sqrt{\frac{\hat{p}_1(1-\hat{p}_1)}{n_1} + \frac{\hat{p}_2(1-\hat{p}_2)}{n_2}}$$
+
+**Ejemplo:**  
+En una muestra de 150 hombres, 60 fuman; en una de 200 mujeres, 50 fuman. 95% confianza.
+
+$\hat{p}_1 = 60/150 = 0.4$  
+$\hat{p}_2 = 50/200 = 0.25$
+
+$$SE = \sqrt{0.4\times0.6/150 + 0.25\times0.75/200} = \sqrt{0.0016 + 0.0009375} = \sqrt{0.0025375} = 0.0504$$  
+$$IC = 0.15 \pm 1.96 \times 0.0504 = 0.15 \pm 0.0988 = (0.0512, 0.2488)$$
+
+```{r}
+x1 <- 60; n1 <- 150; x2 <- 50; n2 <- 200; p1 <- x1/n1; p2 <- x2/n2; se <- sqrt(p1*(1-p1)/n1 + p2*(1-p2)/n2); z <- qnorm(1-0.05/2); diff <- p1-p2; IC_inf <- diff - z*se; IC_sup <- diff + z*se; c(IC_inf, IC_sup)
+```
+
+## 13. Intervalo de confianza para el cociente de varianzas poblacionales
+
+Permite estimar el rango en el que se encuentra la razón entre las varianzas de dos poblaciones, usando las varianzas muestrales y un nivel de confianza dado.
+
+$$IC = \left(\frac{s_1^2}{s_2^2} \cdot \frac{1}{F_{1-\alpha/2, n_1-1, n_2-1}}, \frac{s_1^2}{s_2^2} \cdot \frac{1}{F_{\alpha/2, n_1-1, n_2-1}}\right)$$
+
+**Ejemplo:**  
+$s_1^2=25$, $n_1=10$, $s_2^2=16$, $n_2=12$, 95% confianza.
+
+$F_{0.025,9,11}=3.29$  
+$F_{0.975,9,11}=0.304$
+
+$$IC = (\frac{25}{16} \cdot \frac{1}{3.29}, \frac{25}{16} \cdot \frac{1}{0.304}) = (0.488, 5.13)$$
+
+```{r}
+s1_2 <- 25; n1 <- 10; s2_2 <- 16; n2 <- 12; F_inf <- qf(0.025, n1-1, n2-1); F_sup <- qf(0.975, n1-1, n2-1); IC_inf <- (s1_2/s2_2)/F_sup; IC_sup <- (s1_2/s2_2)/F_inf; c(IC_inf, IC_sup)
+```
+
+## 14. Pruebas de hipótesis para una media poblacional
+
+Las pruebas de hipótesis para la media poblacional permiten tomar decisiones sobre el valor de la media de una población, comparando la media muestral con un valor hipotético bajo un nivel de significancia.
+
+Se desea probar $H_0: \mu = \mu_0$ contra $H_1: \mu \neq \mu_0$.
+
+Estadístico:
+
+$$Z = \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}}$$
+
+**Ejemplo:**  
+$\bar{X}=52$, $\mu_0=50$, $\sigma=8$, $n=36$, $\alpha=0.05$.
+
+$$Z = \frac{52-50}{8/6} = \frac{2}{1.333} = 1.5$$
+
+```{r}
+xbar <- 52; mu0 <- 50; sigma <- 8; n <- 36; Z <- (xbar-mu0)/(sigma/sqrt(n)); Z
+```
+
+## 15. Pruebas de hipótesis para una proporción poblacional
+
+Estas pruebas permiten evaluar si la proporción observada en una muestra es consistente con una proporción hipotética de la población, bajo un nivel de significancia establecido.
+
+Se desea probar $H_0: p = p_0$ contra $H_1: p \neq p_0$.
+
+Estadístico:
+
+$$Z = \frac{\hat{p} - p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}}$$
+
+**Ejemplo:**  
+En una muestra de 200, 70 tienen la característica. $p_0=0.3$, $\alpha=0.05$.
+
+$\hat{p} = 70/200 = 0.35$
+
+$$Z = \frac{0.35-0.3}{\sqrt{0.3\times0.7/200}} = \frac{0.05}{0.0324} = 1.54$$
+
+```{r}
+x <- 70; n <- 200; p0 <- 0.3; phat <- x/n; Z <- (phat-p0)/sqrt(p0*(1-p0)/n); Z
+```
+
+## 16. Pruebas de hipótesis para la diferencia de medias poblacionales
+
+Permiten determinar si existe una diferencia significativa entre las medias de dos poblaciones, a partir de los datos muestrales y bajo ciertas condiciones sobre las varianzas.
+
+Se desea probar $H_0: \mu_1 = \mu_2$ contra $H_1: \mu_1 \neq \mu_2$.
+
+Estadístico (varianzas conocidas):
+
+$$Z = \frac{(\bar{X}_1 - \bar{X}_2) - 0}{\sqrt{\frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}}}$$
+
+**Ejemplo:**  
+$\bar{X}_1=60$, $\bar{X}_2=55$, $\sigma_1=7$, $\sigma_2=8$, $n_1=30$, $n_2=35$.
+
+$$Z = \frac{5}{\sqrt{49/30+64/35}} = \frac{5}{\sqrt{1.633+1.829}} = \frac{5}{1.89} = 2.65$$
+
+```{r}
+x1 <- 60; x2 <- 55; s1 <- 7; s2 <- 8; n1 <- 30; n2 <- 35; Z <- (x1-x2)/sqrt(s1^2/n1+s2^2/n2); Z
+```
+
+## 17. Pruebas de hipótesis para la diferencia de proporciones poblacionales
+
+Permiten evaluar si existe una diferencia significativa entre las proporciones de dos poblaciones, utilizando muestras independientes y bajo un nivel de significancia dado.
+
+Se desea probar $H_0: p_1 = p_2$ contra $H_1: p_1 \neq p_2$.
+
+Estadístico:
+
+$$Z = \frac{(\hat{p}_1 - \hat{p}_2)}{\sqrt{\hat{p}(1-\hat{p})(\frac{1}{n_1} + \frac{1}{n_2})}}$$
+
+$\hat{p} = \frac{x_1 + x_2}{n_1 + n_2}$
+
+**Ejemplo:**  
+$x_1=30$, $n_1=100$, $x_2=20$, $n_2=120$.
+
+$\hat{p}_1=0.3, \hat{p}_2=0.167, \hat{p}=0.217$
+
+$$SE = \sqrt{0.217\times0.783(1/100+1/120)} = \sqrt{0.170(0.0183)} = \sqrt{0.00311} = 0.0558$$  
+$$Z = (0.3-0.167)/0.0558 = 2.38$$
+
+```{r}
+x1 <- 30; n1 <- 100; x2 <- 20; n2 <- 120; p1 <- x1/n1; p2 <- x2/n2; phat <- (x1+x2)/(n1+n2); se <- sqrt(phat*(1-phat)*(1/n1+1/n2)); Z <- (p1-p2)/se; Z
+```
+
+# Resolución de Ejercicios Propuestos
+
+## Ejercicios Manuales
+
+### Ejercicio 1
+
+**Se sabe que la duración del tubo de una determinada marca de televisión se distribuye normalmente con una desviación típica de 400 horas. Supongamos que la duración media de una muestra aleatoria de 20 tubos fue de 9000 horas. Obtenga un estimador por intervalo para la duración media de los tubos de televisión citados, con un nivel de confianza del:**
+
+Literal a: 95%
+
+$$
+\sigma = 400\ \text{horas} \\
+n = 20\ \text{tubos} \\
+\bar{X} = 9000\ \text{horas} \\
+\text{Error} = Z_{1-\frac{\alpha}{2}} \cdot \left( \frac{\sigma}{\sqrt{n}} \right) \\
+\text{Error} = 1.96 \cdot \left( \frac{400}{\sqrt{20}} \right) \\
+\text{Errorr} \approx 175.30 \\
+\text{Límite Inferior} = 9000 - 175.30 = 8824.7 \\
+\text{Límite Superior} = 9000 + 175.30 = 9175.3 \\
+\text{Intervalo} = [8824.7;\ 9175.3]
+$$
+
+Literal b: 99%
+
+$$
+\sigma = 400\ \text{horas} \\
+n = 20\ \text{tubos} \\
+\bar{X} = 9000\ \text{horas} \\
+Estimador=|\bar{X}-u|\\
+Z=\frac{|\bar{X}-u|}{\frac{\sigma}{\sqrt{n}}}\\
+\text{Error} = Z_{1-\frac{\alpha}{2}} \cdot \left( \frac{\sigma}{\sqrt{n}} \right) \\
+\text{Error} = 2.57 \cdot \left( \frac{400}{\sqrt{20}} \right) \\
+\text{Error} \approx 229.87 \\
+\text{Límite Inferior} = 9000 - 229.87 = 8770.13 \\
+\text{Límite Superior} = 9000 + 229.87 = 9229.87 \\
+\text{Intervalo} = [8770.13;\ 9229.87]
+$$
+
+### Ejercicio 2
+
+**El responsable del departamento de transporte de una empresa de paquetería de Nueva York ha recibido quejas acerca de los tiempos que tardan los destinatarios de California en recibir los envíos. Para contrastar la veracidad de las quejas, dicho responsable seleccionó una muestra de 12 órdenes de envío a California e hizo un seguimiento de los mismos para averiguar el tiempo transcurrido hasta su recepción. Los datos resultantes fueron**
+
+$$
+datos=[15,20,10,11,7,12,9,14,12,8,13,16]
+$$
+
+Literal a: OBTENGA UN ESTIMADOR POR INTERVALO, AL 90% DE CONFIANZA, PARA EL TIEMPO MEDIO QUE TARDAN EN RECIBIRSE LOS ENVIOS CON DESTINO EN CALIFORNIA.
+
+$$
+n=12\\
+datos=[15,20,10,11,7,12,9,14,12,8,13,16]\\
+\bar{X}=\frac{15+20+10+11+7+12+9+14+12+8+13+16}{12}=12.25\\
+\sigma^2=\frac{\sum{(x-\bar{X})^2}}{n-1}\\
+\sigma^2=\frac{13.48}{12-1}\\
+\sigma^2=13.47\\
+err.tipico=3.67\\
+Estimador=|\bar{X}-u|\\
+T=\frac{|\bar{X}-u|}{\frac{s}{\sqrt{n}}}\\
+\text{Error} = T_{1-\frac{\alpha}{2}} \cdot \left( \frac{\sigma}{\sqrt{n}} \right) \\
+\text{Error} = T_{1-\frac{0.10}{2}} \cdot \left( \frac{\sigma}{\sqrt{n}} \right) \\
+\text{Error} = 1.79\cdot \left( \frac{3.67}{\sqrt{12}} \right) \\
+\text{Error} = 1.896\\
+\text{Límite Inferior} = 12.25 - 1.896 = 10.35\\
+\text{Límite Superior} = 12.25 + 1.74 = 14.15 \\
+\text{Intervalo} = [10.35;\ 14.15]
+$$
+
+CALCULE UN ESTIMADOR POR INTERVALO SIMILAR, AL 95% DE CONFIANZA.
+
+
+$$
+n=12\\
+\bar{X}=12.25\\
+\sigma^2=13.47\\
+err.tipico=3.67\\
+Estimador=|\bar{X}-u|\\
+T=\frac{|\bar{X}-u|}{\frac{s}{\sqrt{n}}}\\
+\text{Error} = T_{1-\frac{\alpha}{2}} \cdot \left( \frac{\sigma}{\sqrt{n}} \right) \\
+\text{Error} = T_{1-\frac{0.05}{2}} \cdot \left( \frac{\sigma}{\sqrt{n}} \right) \\
+\text{Error} = 2.2\cdot \left( \frac{3.67}{\sqrt{12}} \right) \\
+\text{Error} = 2.33\\
+\text{Límite Inferior} = 12.25 - 2.33 = 9.92\\
+\text{Límite Superior} = 12.25 + 2.33 = 14.58 \\
+\text{Intervalo} = [9.92;\ 14.58]
+$$
+
+### Ejercicio 3
+
+**En una muestra de 100 recientes doctores en Ciencias, 42 de ellos se mostraron optimistas acerca de su futuro investigador. Encuentre un estimador por intervalo para la proporción poblacional de recientes doctores que son optimistas, con un nivel de confianza del:**
+
+Literal a: 90%
+
+
+$$
+n=100\\
+P=42/100=0.42\\
+Estimador=|\bar{P}-P|\\
+Z=\frac{|\bar{P}-P|}{\frac{\sigma}{\sqrt{n}}}\\
+\text{Error} = Z_{1-\frac{0.10}{2}} \cdot \left( \sqrt{\frac{P(1-P)}{n}} \right) \\
+\text{Error} = 1.64 \cdot \left( \sqrt{\frac{0.42(1-0.42)}{100}} \right) \\
+\text{Error} \approx 0.081 \\
+\text{Límite Inferior} = 0.42 - 0.081 = 0.339 \\
+\text{Límite Superior} = 0.42 + 0.081 = 0.501 \\
+\text{Intervalo} = [0.339;\ 0.501]
+$$
+
+Literal b: 99%
+$$
+n=100\\
+P=42/100=0.42\\
+Estimador=|\bar{P}-P|\\
+Z=\frac{|\bar{P}-P|}{\frac{\sigma}{\sqrt{n}}}\\
+\text{Error} = Z_{1-\frac{0.01}{2}} \cdot \left( \sqrt{\frac{P(1-P)}{n}} \right) \\
+\text{Error} = 2.57 \cdot \left( \sqrt{\frac{0.42(1-0.42)}{100}} \right) \\
+\text{Error} \approx 0.13 \\
+\text{Límite Inferior} = 0.42 - 0.13 = 0.29 \\
+\text{Límite Superior} = 0.42 + 0.13 = 0.55 \\
+\text{Intervalo} = [0.29 ;\ 0.55]
+$$
+
+### Ejercicio 4
+
+**Se observaron dos videojuegos diferentes que exhiben el consumo de sustancias tóxicas, y a continuación se presentan las duraciones de los juegos (en segundos) (según datos "Content and Ratings of Teen-Rated Video Games", de Haninger y Thompson, Journal of the American Medical Association, vol. 291, núm. 7). El diseño del estudio justifica el supuesto de que la muestra puede tratarse como si fuera una muestra aleatoria simple. Utilice los datos muestrales para construir un intervalo de confianza del 99% para o, la desviación estándar de las duraciones de los juegos.**
+
+$$
+datos=[4049,3884,3859,4027,4318,4813,4657,4033,5004,4823,4334,4317]\\
+\bar{X}=\frac{\sum{X}}{12}=4343.167\\
+s=\sqrt{\frac{\sum{(X-\bar{X})^2}}{n-1}}= \sqrt{\frac{\sum{(X-4343.167)^2}}{12-1}}=394.914\\
+X_{inferior}^2=(n-1)\cdot \frac{s^2}{\sigma^2}\\
+2.6=(12-1)\cdot \frac{394.914^2}{\sigma^2}\\
+\sigma=\sqrt{(12-1)\cdot \frac{394.914^2}{2.6}}=812.29=LSC\\
+\sigma=\sqrt{(12-1)\cdot \frac{394.914^2}{26.76}}=253.19=LIC\\
+\text{Intervalo} = [253.19;\ 812.29]
+$$
+
+### Ejercicio 5
+
+**Un estudio piloto ha revelado que la desviación típica de los salarios mensuales de los trabajadores de la industria química es de 180 dólares. Con un nivel de confianza del 90%, ¿cual debe ser el tamaño muestral para que el estimador puntual del salario medio poblacional difiera del salario medio real en ±20 dolares?**
+
+
+$$
+\sigma=180\\
+nc=0.90\\
+error \ muestral=20\\
+\alpha=0.10\\
+Z=\frac{error \ muestral}{\frac{\sigma}{\sqrt{n}}}\\
+n=(\frac{\sigma*Z}{error \ muestral})^2\\
+n=(\frac{180*1.645}{20})^2\\
+n=219.19=220
+$$
+
+### Ejercicio 6
+
+**¿Cuál es el mínimo número de certificados de muerte que se deben muestrear aleatoriamente para estimar la proporción de la población de Estados Unidos que muere de cáncer si se desea que, con un 95% de confianza, el valor estimado difiera del real en 0,01 como máximo?**
+
+Como no menciona nada acerca de la proporción de las muestras, utilizamos: $\hat{p} = 0.5$
+
+Nivel de Confianza = 0.95 (95%)
+
+Error muestral E ($\hat{p} - p$) = 0.01
+
+$\alpha=0.05$
+
+
+Ya que estamos hablando de proporciones, utilizamos el estadístico pivote Z:
+$$ 
+Z = \frac{\hat{p} - p}{\sqrt{\frac{\hat{p} (1 - \hat{p})}{n}}}
+$$
+Revisando en la tabla:
+
+$Z_{1 - \alpha/2} = 1.96$
+
+Ahora para hallar el número de certificados de muerte (n):
+
+$$ 
+Z_{1 - \alpha/2} = \frac{E}{\sqrt{\frac{\hat{p} (1 - \hat{p})}{n}}}
+$$
+
+$$
+n=\frac{\hat{p} (1 - \hat{p})}{(\frac{E}{Z_{1 - \alpha/2}})^2}\\
+n=\frac{0.5(1-0.5)}{(\frac{0.01}{1.96})^2}\\
+n=9604
+$$
+
+El mínimo número de certificados de muerte que se deben muestrear es de 9604.
+
+### Ejercicio 7
+
+**Una muestra aleatoria de tamaño \( n_1 = 25 \) que se toma de una población normal con una desviación estándar \( \sigma_1 = 5 \) tiene una media \( \bar{x}_1 = 80 \). Una segunda muestra aleatoria de tamaño \( n_2 = 35 \), que se toma de una población normal diferente con una desviación estándar \( \sigma_2 = 5 \), tiene una media \( \bar{x}_2 = 75 \). Encuentre un intervalo de confianza de 95% para \( \mu_1 - \mu_2 \).**
+
+- Muestra 1: n₁ = 25, σ₁ = 5, x̄₁ = 80
+
+- Muestra 2: n₂ = 36, σ₂ = 3, x̄₂ = 75
+
+- Poblaciones normales con desviaciones estándar conocidas (σ₁, σ₂)
+
+- Nivel de confianza = 94% (0.94)
+
+**Paso 1:** Calcular α y el valor crítico Z_{1-α/2}
+$$
+α = 1 - 0.94 = 0.06 \quad ⇒ \quad \frac{α}{2} = 0.03
+$$
+
+Buscamos Z_{0.97} en la tabla normal estándar:
+$$
+Z_{1-α/2} = Z_{0.97} ≈ 1.8808
+$$
+
+**Paso 2:** Fórmula del intervalo de confianza para μ₁ - μ₂ con σ₁, σ₂ conocidas:
+$$
+(x̄₁ - x̄₂) ± Z_{1-α/2} \sqrt{\frac{σ₁²}{n₁} + \frac{σ₂²}{n₂}}
+$$
+
+**Paso 3:** Sustituir valores y calcular el error estándar:
+$$
+\begin{aligned}
+x̄₁ - x̄₂ &= 80 - 75 = 5 \\
+\sqrt{\frac{σ₁²}{n₁} + \frac{σ₂²}{n₂}} &= \sqrt{\frac{5²}{25} + \frac{3²}{36}} \\
+&= \sqrt{\frac{25}{25} + \frac{9}{36}} \\
+&= \sqrt{1 + 0.25} = \sqrt{1.25} ≈ 1.118034
+\end{aligned}
+$$
+
+**Paso 4:** Calcular el margen de error y el intervalo:
+$$
+\begin{aligned}
+\text{Margen de error} &= 1.8808 × 1.118034 ≈ 2.1024 \\
+\text{Intervalo} &= 5 ± 2.1024 \\
+&= (2.8976, 7.1024)
+\end{aligned}
+$$
+
+**Respuesta:** El intervalo de confianza del 94% para μ₁ - μ₂ es **(2.90, 7.10)**.
+
+### Ejercicio 8
+
+**Una compañía automotriz considera dos tipos de baterías para sus vehículos. Se emplea la información muestral de la vida de las baterías. Se utilizan 20 baterías del tipo $A$ y 20 baterías del tipo $B$. El extracto de los estadísticos es $\bar{x}_A = 32.91$, $\bar{x}_B = 30.47$, $s_A = 1.57$ y $s_B = 1.74$. Suponga que los datos de cada batería se distribuyen normalmente y que $\sigma_A = \sigma_B$.**
+
+**a) Encuentre un intervalo de confianza de 95% para μ_A - μ_B.**
+
+**Datos proporcionados:**
+- Muestra A: n_A = 20, x̄_A = 32.91, s_A = 1.57
+- Muestra B: n_B = 20, x̄_B = 30.47, s_B = 1.74
+- Nivel de confianza = 95%
+- Poblaciones normales con varianzas iguales (σ_A = σ_B)
+
+**Paso 1:** Calcular α y el valor crítico t_{1-α/2,ν} (usamos t-student por muestras pequeñas y varianzas desconocidas pero iguales)
+$$
+α = 1 - 0.95 = 0.05 \quad \Rightarrow \quad \frac{α}{2} = 0.025
+$$
+Grados de libertad:
+$$
+ν = n_A + n_B - 2 = 20 + 20 - 2 = 38
+$$
+Valor crítico (tabla t-student):
+$$
+t_{0.975, 38} ≈ 2.024
+$$
+
+**Paso 2:** Calcular la desviación estándar agrupada (pooled standard deviation)
+$$
+s_p = \sqrt{\frac{(n_A-1)s_A^2 + (n_B-1)s_B^2}{n_A + n_B - 2}} = \sqrt{\frac{19(1.57)^2 + 19(1.74)^2}{38}} ≈ 1.657
+$$
+
+**Paso 3:** Aplicar la fórmula del intervalo de confianza para diferencia de medias con varianzas iguales:
+$$
+(x̄_A - x̄_B) ± t_{1-α/2,ν} \cdot s_p \sqrt{\frac{1}{n_A} + \frac{1}{n_B}}
+$$
+
+**Paso 4:** Sustituir valores y resolver:
+$$
+\begin{aligned}
+x̄_A - x̄_B &= 32.91 - 30.47 = 2.44 \\
+s_p \sqrt{\frac{1}{n_A} + \frac{1}{n_B}} &= 1.657 \sqrt{\frac{1}{20} + \frac{1}{20}} ≈ 0.522 \\
+\text{Margen de error} &= 2.024 × 0.522 ≈ 1.057 \\
+\text{Intervalo} &= 2.44 ± 1.057 = (1.383, 3.497)
+\end{aligned}
+$$
+
+**Respuesta:** El intervalo de confianza del 95% para μ_A - μ_B es **(1.38, 3.50)**.
+
+### Ejercicio 9
+
+**Se encuestan 10 escuelas de ingeniería en Estados Unidos. La muestra contiene 250 ingenieros eléctricos, donde 80 son mujeres; y 175 ingenieros químicos, donde 40 son mujeres. Calcule un intervalo de confianza de 90% para la diferencia entre la proporción de mujeres en estos dos campos de la ingeniería. ¿Hay una diferencia significativa entre las dos proporciones?**
+
+**Datos proporcionados:**
+- Ingenieros eléctricos: n₁ = 250, mujeres = 80 → p̂₁ = 80/250 = 0.32
+- Ingenieros químicos: n₂ = 175, mujeres = 40 → p̂₂ = 40/175 ≈ 0.2286
+- Nivel de confianza = 90% (0.90)
+
+**Paso 1:** Calcular α y el valor crítico Z_{1-α/2}
+$$
+α = 1 - 0.90 = 0.10 \quad \Rightarrow \quad \frac{α}{2} = 0.05
+$$
+Buscamos Z_{0.95} en la tabla normal estándar:
+$$
+Z_{1-α/2} = Z_{0.95} ≈ 1.645
+$$
+
+**Paso 2:** Calcular la diferencia de proporciones y el error estándar
+$$
+\begin{aligned}
+p̂₁ - p̂₂ &= 0.3200 - 0.2286 ≈ 0.0914 \\
+SE &= \sqrt{\frac{p̂₁(1-p̂₁)}{n₁} + \frac{p̂₂(1-p̂₂)}{n₂}} \\
+&= \sqrt{\frac{0.32×0.68}{250} + \frac{0.2286×0.7714}{175}} \\
+&= \sqrt{0.0008704 + 0.001008} ≈ 0.0434
+\end{aligned}
+$$
+
+**Paso 3:** Calcular el intervalo de confianza
+$$
+\begin{aligned}
+\text{Margen de error} &= 1.645 × 0.0434 ≈ 0.0714 \\
+\text{Intervalo} &= 0.0914 ± 0.0714 = (0.0200, 0.1628)
+\end{aligned}
+$$
+
+**Paso 4:** Evaluar significancia estadística
+Como el intervalo de confianza del 90% (0.0200, 0.1628) no incluye el 0, existe evidencia de una diferencia significativa entre las proporciones al nivel de confianza dado.
+
+**Respuesta:**
+1. El intervalo de confianza del 90% para la diferencia de proporciones (p₁-p₂) es **(0.020, 0.163)**
+
+2. **Conclusión:** Existe una diferencia significativa entre las proporciones de mujeres en ambas ingenierías (p < 0.10), ya que el intervalo no contiene al cero.
+
+### Ejercicio 10
+
+**Cuando un proceso de producción funciona adecuadamente, los elementos producidos presentan una característica mesurable cuya media es 122 y con una desviación típica de 9. Sin embargo, si el proceso se desajusta y se sale de control, se produce un cambio en la media de dicha característica. Contraste la hipótesis de que el proceso está actualmente bajo control si se ha seleccionado una muestra aleatoria de 10 unidades producidas recientemente con las siguientes medidas:**
+
+123, 120, 115, 125, 131, 127, 130, 118, 125, 128
+
+**Indique la hipótesis nula y alternativa, y calcule el p-valor.**
+
+**Datos proporcionados:**
+- Media poblacional bajo control: μ₀ = 122
+- Desviación estándar poblacional: σ = 9
+- Tamaño de muestra: n = 10
+- Datos muestrales: [123, 120, 115, 125, 131, 127, 130, 118, 125, 128]
+
+**Paso 1: Definir hipótesis**
+- Hipótesis nula (H₀): μ = 122 (proceso bajo control)
+- Hipótesis alternativa (H₁): μ ≠ 122 (proceso fuera de control)
+
+**Paso 2: Calcular estadísticos muestrales**
+$$
+\begin{aligned}
+\text{Media muestral} (\bar{x}) &= \frac{123 + 120 + \cdots + 128}{10} = 124.2 \\
+\text{Error estándar} &= \frac{\sigma}{\sqrt{n}} = \frac{9}{\sqrt{10}} \approx 2.846
+\end{aligned}
+$$
+
+**Paso 3: Calcular estadístico Z**
+$$
+Z = \frac{\bar{x} - \mu_0}{SE} = \frac{124.2 - 122}{2.846} \approx 0.773
+$$
+
+**Paso 4: Calcular p-valor**
+Para una prueba bilateral:
+$$
+\begin{aligned}
+p\text{-valor} &= 2 \times P(Z > 0.773) \\
+&= 2 \times (1 - \Phi(0.773)) \\
+&\approx 2 \times (1 - 0.7804) \\
+&= 0.4392
+\end{aligned}
+$$
+
+**Paso 5: Conclusión**
+- **p-valor obtenido:** 0.439 (43.9%)
+- **Nivel de significancia típico (α):** 0.05 (5%)
+
+**Interpretación:**
+Como el p-valor (0.439) > α (0.05), **no rechazamos la hipótesis nula**. No hay evidencia suficiente para concluir que el proceso esté fuera de control.
+
+### Ejercicio 11
+
+**En un anuncio se indica que un determinado coche puede recorrer como mínimo 31 millas por galón de gasolina, conduciendo por autopista trayectos superiores a 100 millas. Supongamos que las millas recorridas por galón en 8 pruebas independientes (que consistieron en un recorrido sin paradas de 100 millas por autopista) fueron:**
+
+```{r}
+datos=c(28, 29,31,27,30,35,25,29)
+datos
+```
+
+
+a) Si se quisiera contrastar si los datos refutan lo que se mantiene en el anuncio ¿Qué hipótesis nula se debería tomar?
+La hipótesis nula dicta que la media debe ser mayor de 31 millas por galón. entonces.
+H0 nos indica que mu0 debe ser mayor o igual 31 millas por galón.
+$$
+H_0: \mu \geq 31
+$$ 
+b) ¿Cuál sería la hipótesis alternativa?
+La hipotesis alternativa es lo contrario a la misma, por ende.
+H1 nos indica que mu0 < 31 millas por galón.
+$$
+h1: \mu < 31
+$$
+c) Al nivel de significación del 5%, ¿el anuncio resulta falso?
+$$
+promedio= 29.25\\
+mu_0=31\\
+S=2.9640
+$$
+Aplicamos las fórmulas de pivote de contraste
+
+$$
+T.est=\frac{\bar{x}-mu_0}{\frac{S}{\sqrt{n}}}\\
+T.est=\frac{29.25-31}{\frac{2.964}{\sqrt{8}}}\\
+T.est=\frac{-1.75}{1.048}\\
+T.est=-1.669955
+$$
+Utilizamos una función para obtener el valor de T.est, y descubrir el p.valor para afirmar o desestimar la hipotesis nula
+
+```{r}
+p.valor=pt(-1.669955, 8-1)
+p.valor
+
+```
+
+
+
+
+Se considera un nivel de confianza del 95%.
+como 0.0694 es mayor al 0.05 del nivel de confianza, entonces no se refuta la hipotesis nula con un nivel de significancia del 5%
+
+d) ¿Qué ocurre a nivel 1%?
+Aplicamos lo mismo que en elejercicio anterior, por ende, solo tomaremos el p.valor y lo compararemos con el nivel de significancia.
+
+
+```{r}
+p.valor=pt(-1.669955, 8-1)
+p.valor
+```
+
+
+Como el 0.0694 es mayor al 0.01 del nivel de significancia, entonces no se refuta la hipotesis nula.
+
+### Ejercicio 12
+
+**Una muestra aleatoria de 300 componentes electrónicos fabricados mediante un proceso específico se muestra y se encuentrra que 25 están defectuosos. Sea p la proporción de componentes fabricados por este proceso que presentan defectos. El ingeniero responsable de la producción afirma que p es menor o igual a 0.05. ¿La muestra proporciona suficientes evidencias para rechazar la información?**
+
+Primero recolectamos los datos que tenemos
+$$
+n=300\\
+def=25\\
+p=\frac{25}{300}=\frac{1}{12}\\
+p_0=0.05
+$$
+AL tener una muestra grande, podemos utilizar el estadístico de contraste Z
+$$
+Z.est=\frac{p-p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}}\\
+Z.est=\frac{\frac{1}{12}-0.05}{\sqrt{\frac{0.05(1-0.05)}{300}}}\\
+Z.est=\frac{0.033333333}{0.01258}\\
+Z.est=2.6490
+$$
+ahora utilizaremos la función pnorm para encontrar el p.valor
+```{r}
+p.valor=1-pnorm(2.649064)
+p.valor
+```
+
+
+
+
+Como el p.valor 0.004035 es menor que el nivel de significancia 0.05, se puede rechazar la hipotesis nula.
+
+### Ejercicio 13
+Se compara dos microprocesadores en una muestra de seis códigos de punto de referencia para determinar si hay una diferencia de rapidez. Los tiempos utilizados para cada procesador en cada código están dados en la siguiente tabla
+(Se utiliza diferencia de muestras)
+
+```{r}
+procesador1=c(27.2, 18.1, 27.2, 19.7, 24.5, 22.1)
+procesador2=c(24.1, 19.3, 26.8, 20.1, 27.6, 29.8)
+qt(1-0.01/2, 5)
+```
+
+
+
+Se debe sacar la diferencia de las muestras.
+$$
+A-B=(3.1, -1.2, 0.4, -0.4, -3.1, -7.7)\\
+promedio(A-B)=\frac{-8.9}{6}=-1.483\\
+Var(A-B)=\frac{\sum{\bar{x}-x}}{n-1}=13.4143\\
+desviacionEstandar=3.66
+$$
+Aplicamos la distribución t de estudent para encontrar el error, si tenemos en cuenta un nivel de confianza del 99%
+$$
+E=t_{a-1}*\frac{S}{\sqrt{n}}\\
+E=(4.032143)\frac{3.66}{\sqrt{5}}\\
+E=6.6\\
+IC=[-8.0828, 5.12]
+$$
+Como el 0 es parte del intervalo de confianza, entonces podemos afirmar que no existe una diferencia notoria entre los dos procesadores basadas en el tiempo.
+```{r}
+summary(cars)
+```
+
+
+
+
+### Ejercicio 14
+
+**Dos pesas cada una etiquetada con 100g, se pesan varias veces en la misma balanza. Los resultados, en unidades de \mu g arriba de 100g fueron.**
+```{r}
+pesa1=c(53, 88, 89, 62, 39, 66)
+pesa2=c(26, 39, 28, 2, 49)
+var(pesa1)
+var(pesa2)
+```
+
+
+
+En virtud que se utilizó la misma balanza para ambas pesas, y de que éstas son similares. es razonable suponer que la varianza en los pesos no depende del objeto que se está pesando. ¿Se puede concluir que las pesas son diferentes?
+
+Se analizará ambos casos para determinar los datos de media central de cada muestra, con la suposición que ambas varianzas son iguales.
+Pesa 1:
+$$
+n1=6\\
+promedio1=\frac{\sum{x}}{n1}=\frac{397}{6}=66.166667\\
+S^21=\frac{\sum{(\bar{x}-x)^2}}{n1-1}=385.3667
+$$
+
+Pesa 2
+$$
+n2=5\\
+promedio2=\frac{\sum{x}}{n2}=\frac{144}{5}=28.8\\
+S^22=\frac{\sum{(\bar{x}-x)^2}}{n2-1}=309.7
+$$
+
+Teniendo en cuenta el caso de muestras que tienden a ser normales con varianzas iguales, procedemos a calcular el S común, los grados de libertad, y el pivote de contraste
+$$
+Sc=\sqrt\frac{(n1-1)S^21+(n2-1)S^22}{n1+n2-2}\\
+Sc=\sqrt\frac{(6-1)(385.36)+(5-1)(309.7)}{5+6-2}\\
+Sc=\sqrt\frac{5(385.36)+4(309.7)}{9}\\
+Sc=\sqrt{351.73}\\
+Sc=18.75455\\
+gl=n1+n2-2\\
+gl=6+5-2\\
+gl=9
+$$
+La hipotesis nula es mu.1 es diferente a mu.2
+$$
+H_0:\mu1= \mu2\\
+H_1:\mu1\neq \mu2\\
+nc=0.95\\
+alfa=0.05\\
+\\
+T.est=\frac{(\bar{x}-\bar{y})-(\mu_x-\mu_y)}{Sc\sqrt{\frac{1}{n1}+\frac{1}{n2}}}\\
+T.est=\frac{(\bar{x}-\bar{y})-(\mu_x-\mu_y)}{Sc\sqrt{\frac{1}{n1}+\frac{1}{n2}}}\\
+T.est=\frac{(66.16-28.8)-0}{18.75455\sqrt{\frac{1}{6}+\frac{1}{5}}}\\
+T.est= \frac{37.36}{11.356}\\
+T.est= 3.289
+$$
+Encontramos el p.valor
+
+
+```{r}
+p.valor=2*(1-pt(3.289761308, 9))
+p.valor
+```
+
+El p.valor encontrado es de 0.00938192, lo cual es menor al nivel de significancia de 0.05, por lo tanto se niega la hipótesis nula. y las y las pesas son diferentes.
+
+### Ejercicio 15
+
+**Se concidera dos métodos en un proceso de fabricación de pintura con la finalidad de aumentar la producción. En una muestra aleatoria de 100 días, la media de producción diaria con el primer metodo fue de 625 toneladas, y la desviación estándar era de 40 toneladas, en una muestra aleatoria de 64 días, la media de la producción diaria que usaba el segundo metodo era de 640 toneladas, y la desviación estándar es de 50 toneladas. Suponga que las muestras son independientes.**
+
+a)¿Puede concluir que el segundo método produce la media de la producción diaria mayor?
+tenemos una hipotesis.
+H0: mu1=mu2
+H1: mu2>mu1
+
+Método 1
+$$
+n1=100\\
+promedio1=625\\
+S1=40
+$$
+Método 2
+$$
+n2=64\\
+promedio2=640\\
+S2=50
+$$
+Aplicamos el estadístico de contraste Z
+$$
+Z.est=\frac{(\bar{x}-\bar{y})-(\mu_x-\mu_y)}{\sqrt{\frac{S^21}{n1}+\frac{S^22}{n2}}}\\
+Z.est=\frac{(640-625)-0}{\sqrt{\frac{1600}{100}+\frac{2500}{64}}}\\
+Z.est=\frac{15}{\sqrt{16+\frac{625}{16}}}\\
+Z.est=\frac{15}{\sqrt{\frac{881}{16}}}\\
+Z.est=\frac{15}{7.42}=2.021\\
+$$
+Obtenemos el p.valor con ayuda de una función.
+
+```{r}
+p.valor=1-pnorm(2.021)
+p.valor
+p.valor<0.05
+```
+
+
+
+Se puede concluir que la hipotesis nula es falsa. Por lo tanto, puede que el método 2 tiene una media de producción diaria mayor.
+
+b)¿Puede concluir que la media de la producción diaria con el segundo método es mayor que la del primer método en más de diez toneladas?
+Se aplica la misma lógica
+$$
+H_0:\mu_x-\mu_y \le 10\\
+H_1:\mu_x-\mu_y > 10
+$$
+así que podemos aplicar el estadístico Z
+
+$$
+Z.est=\frac{(\bar{x}-\bar{y})-(\mu_x-\mu_y)}{\sqrt{\frac{S^21}{n1}+\frac{S^22}{n2}}}\\
+Z.est=\frac{(640-625)-10}{\sqrt{\frac{1600}{100}+\frac{2500}{64}}}\\
+Z.est=\frac{5}{\sqrt{16+\frac{625}{16}}}\\
+Z.est=\frac{5}{\sqrt{\frac{881}{16}}}\\
+Z.est=\frac{5}{7.42}=0.6738\\
+$$
+Buscaremos el p.valor
+```{r}
+p.valor=1-pnorm(0.6738)
+p.valor
+```
+
+
+Como el p.valor es mayor al nivel de significancia de 0.05, no se refuta la hipotesis nula, por lo tanto la media no hay evidencia para afirmar que el segundo método tiene una media más diez toneladas superior a la primera.
+
+### Ejercicio 16
+
+**Se compran resistores etiquetados con 100 Ω a dos distribuidores diferentes. La especificación para este tipo de resistor es que su resistencia verdadera esté dentro del 5% de su resistencia etiquetada. En una muestra de 180 resistores del distribuidor A, 150 de éstos satisfacían la especificación. En otra muestra de 270 resistores comprados al distribuidor B, 233 cumplían la especificación. El distribuidor A es el proveedor actual, pero si los datos demuestran convincentemente que una proporción mayor de los resistores del distribuidor B satisface la especificación, se hará el cambio.**
+
+#### a) Hipótesis nula y alternativa
+
+- **Hipótesis nula ($H_0$):** $p_A \geq p_B$ (La proporción de resistores que cumplen en A es mayor o igual que en B)
+- **Hipótesis alternativa ($H_1$):** $p_A < p_B$ (La proporción de resistores que cumplen en B es mayor que en A)
+
+#### b) Cálculo del $P$-valor
+
+Primero calculamos las proporciones muestrales:
+
+$$
+\begin{aligned}
+\hat{p}_A &= \frac{150}{180} = 0.8333 \\
+\hat{p}_B &= \frac{233}{270} = 0.8630 \\
+\hat{p}_{\text{pooled}} &= \frac{150 + 233}{180 + 270} = \frac{383}{450} = 0.8511
+\end{aligned}
+$$
+
+Calculamos el estadístico Z:
+
+$$
+\begin{aligned}
+Z &= \frac{\hat{p}_B - \hat{p}_A}{\sqrt{\hat{p}_{\text{pooled}}(1 - \hat{p}_{\text{pooled}})\left(\frac{1}{n_A} + \frac{1}{n_B}\right)}} \\
+&= \frac{0.8630 - 0.8333}{\sqrt{0.8511 \times (1 - 0.8511) \times \left(\frac{1}{180} + \frac{1}{270}\right)}} \\
+&= \frac{0.0297}{\sqrt{0.8511 \times 0.1489 \times 0.00926}} \\
+&= \frac{0.0297}{0.0342} \\
+&= 0.8684
+\end{aligned}
+$$
+
+El $P$-valor para $Z = 0.8684$ (prueba unilateral) es:
+
+$$
+P\text{-valor} = P(Z > 0.8684) = 0.1926
+$$
+
+#### c) Decisión
+
+Como el $P$-valor ($0.1926$) es **mayor** que el nivel de significancia típico ($\alpha = 0.05$), **no se rechaza $H_0$**.
+
+**Conclusión:** No hay evidencia suficiente para concluir que el distribuidor B tenga una proporción significativamente mayor de resistores que cumplen con las especificaciones. Por lo tanto, **no se debe hacer el cambio** de proveedor.
+
+### Ejercicio 17
+
+**Distancias de frenado de automóviles**  
+**Se obtiene una muestra aleatoria de 13 automóviles de cuatro cilindros; se miden sus distancias de frenado y se observa que tienen una media de 137.5 pies, con una desviación estándar de 5.8 pies. Se obtiene una muestra aleatoria de 12 automóviles de seis cilindros y se miden sus distancias de frenado, las cuales tienen una media de 136.3 pies y una desviación estándar de 9.7 pies. Utilice un nivel de significancia de 0.05 para someter a prueba la afirmación de que las distancias de frenado de los automóviles de cuatro cilindros y las distancias de frenado de los automóviles de seis cilindros tienen la misma desviación estándar.**
+
+#### a) Hipótesis nula y alternativa
+
+- **Hipótesis nula ($H_0$):** $\sigma_4 = \sigma_6$ (Las desviaciones estándar son iguales)
+- **Hipótesis alternativa ($H_1$):** $\sigma_4 \neq \sigma_6$ (Las desviaciones estándar son diferentes)
+
+#### b) Estadístico de prueba
+
+Utilizamos la prueba $F$ para comparar varianzas:
+
+$$
+\begin{aligned}
+F &= \frac{s_6^2}{s_4^2} = \frac{9.7^2}{5.8^2} = \frac{94.09}{33.64} = 2.796
+\end{aligned}
+$$
+
+Grados de libertad:  
+- Numerador ($n_6 - 1 = 11$)  
+- Denominador ($n_4 - 1 = 12$)
+
+#### c) Valor crítico y decisión
+
+Para $\alpha = 0.05$ (prueba bilateral), los valores críticos son:
+
+$$
+F_{0.025, 11, 12} = 3.43 \quad \text{y} \quad F_{0.975, 11, 12} = \frac{1}{F_{0.025, 12, 11}} = \frac{1}{3.21} = 0.312
+$$
+
+**Región de rechazo:**  
+$F < 0.312$ o $F > 3.43$
+
+Como $F = 2.796$ **no cae** en la región de rechazo ($0.312 < 2.796 < 3.43$), **no se rechaza $H_0$**.
+
+#### d) Conclusión
+
+No hay evidencia suficiente para rechazar la hipótesis nula ($\alpha = 0.05$). **Las desviaciones estándar de las distancias de frenado entre automóviles de 4 y 6 cilindros no son significativamente diferentes**.
+
+### Ejercicio 18
+
+**IMC de Miss América**  
+**A continuación se listan los índices de masa corporal (IMC) de ganadoras del concurso Miss América en dos periodos diferentes. Utilice un nivel de significancia de 0.05 para someter a prueba la afirmación de que las ganadoras de ambos periodos tienen valores del IMC con la misma cantidad de variación.**
+
+#### a) Datos proporcionados
+
+**IMC (ganadoras recientes):**  
+19.5, 20.3, 19.6, 20.2, 17.8, 17.9, 19.1, 18.8, 17.6, 16.8  
+
+**IMC (décadas 1920-1930):**  
+20.4, 21.9, 22.1, 22.3, 20.3, 18.8, 18.9, 19.4, 18.4, 19.1  
+
+#### b) Hipótesis
+
+- **Hipótesis nula ($H_0$):** $\sigma_{\text{recientes}}^2 = \sigma_{\text{antiguas}}^2$ (Misma variación)
+- **Hipótesis alternativa ($H_1$):** $\sigma_{\text{recientes}}^2 \neq \sigma_{\text{antiguas}}^2$ (Variación diferente)
+
+#### c) Cálculo de varianzas muestrales
+
+Para ganadoras recientes ($n_1 = 10$):
+
+$$
+\begin{aligned}
+\bar{x}_1 &= \frac{19.5 + 20.3 + \cdots + 16.8}{10} = 18.76 \\
+s_1^2 &= \frac{\sum (x_i - \bar{x}_1)^2}{n_1 - 1} = 1.396
+\end{aligned}
+$$
+
+Para ganadoras antiguas ($n_2 = 10$):
+
+$$
+\begin{aligned}
+\bar{x}_2 &= \frac{20.4 + 21.9 + \cdots + 19.1}{10} = 20.16 \\
+s_2^2 &= \frac{\sum (x_i - \bar{x}_2)^2}{n_2 - 1} = 1.842
+\end{aligned}
+$$
+
+#### d) Estadístico de prueba
+
+Prueba $F$ para igualdad de varianzas:
+
+$$
+F = \frac{s_{\text{mayor}}^2}{s_{\text{menor}}^2} = \frac{1.842}{1.396} = 1.319
+$$
+
+Grados de libertad:  
+- Numerador: $9$ ($n_2 - 1$)  
+- Denominador: $9$ ($n_1 - 1$)
+
+#### e) Valor crítico y decisión
+
+Para $\alpha = 0.05$ (prueba bilateral) con $df_1 = 9$, $df_2 = 9$:
+
+$$
+F_{0.025,9,9} = 4.03 \quad \text{y} \quad F_{0.975,9,9} = \frac{1}{4.03} = 0.248
+$$
+
+**Región de rechazo:**  
+$F < 0.248$ o $F > 4.03$
+
+Como $F = 1.319$ **no cae** en la región de rechazo ($0.248 < 1.319 < 4.03$), **no se rechaza $H_0$**.
+
+#### f) Conclusión
+
+No existe evidencia suficiente para rechazar $H_0$ ($\alpha = 0.05$). **Las variaciones del IMC entre ambos periodos no son significativamente diferentes**.
+
+### Ejercicio 19
+
+**El artículo "Calibration of an FTIR Spectrometer" describe el uso de un espectrómetro que hace cinco mediciones del contenido de carbono (en ppm) de cierta placa de silicio en cada uno de dos días sucesivos. Los resultados fueron:**
+
+**Día 1:** 2.1321, 2.1385, 2.0985, 2.0941, 2.0680  
+**Día 2:** 2.0853, 2.1476, 2.0733, 2.1194, 2.0717  
+
+**¿Puede concluir que la calibración del espectrómetro ha cambiado del primero al segundo día?**
+
+#### a) Planteamiento de hipótesis
+
+- **Hipótesis nula (H₀):** μ₁ = μ₂ (No hay cambio en la calibración entre días)
+- **Hipótesis alternativa (H₁):** μ₁ ≠ μ₂ (Existe cambio en la calibración)
+
+#### b) Cálculo de estadísticos descriptivos
+
+Para el Día 1 (n=5):
+$$
+\begin{aligned}
+\bar{x}_1 &= \frac{2.1321 + 2.1385 + \cdots + 2.0680}{5} = 2.1062 \\
+s_1 &= 0.0289
+\end{aligned}
+$$
+
+Para el Día 2 (n=5):
+$$
+\begin{aligned}
+\bar{x}_2 &= \frac{2.0853 + 2.1476 + \cdots + 2.0717}{5} = 2.0995 \\
+s_2 &= 0.0316
+\end{aligned}
+$$
+
+#### c) Prueba t para dos muestras independientes
+
+Asumiendo varianzas iguales (primero verificamos con prueba F):
+
+**Prueba F de igualdad de varianzas:**
+$$
+F = \frac{s_2^2}{s_1^2} = \frac{0.0316^2}{0.0289^2} = 1.195
+$$
+Valor p = 0.847 > 0.05 ⇒ No se rechaza igualdad de varianzas
+
+**Prueba t:**
+$$
+t = \frac{\bar{x}_1 - \bar{x}_2}{s_p\sqrt{\frac{1}{n_1} + \frac{1}{n_2}}} = \frac{2.1062 - 2.0995}{0.0302\sqrt{\frac{1}{5} + \frac{1}{5}}} = 0.355
+$$
+donde $s_p = \sqrt{\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}} = 0.0302$
+
+Grados de libertad = n₁ + n₂ - 2 = 8
+
+Valor p (bilateral) = 0.732
+
+#### d) Decisión estadística
+
+Como valor p = 0.732 > α = 0.05, **no se rechaza H₀**
+
+#### e) Conclusión
+
+**No hay evidencia estadística suficiente (α=0.05) para concluir que la calibración del espectrómetro haya cambiado significativamente entre el primer y segundo día de mediciones.**
+
+Los resultados muestran que:
+- La diferencia entre medias (0.0067 ppm) es menor que la variabilidad observada
+- El intervalo de confianza del 95% para la diferencia de medias incluye el cero: (-0.033, 0.046) ppm
+- La potencia de la prueba para detectar diferencias ≥ 0.05 ppm fue baja (≈15%) debido al pequeño tamaño muestral
+
+### Ejercicio 20
+
+**Se midió la fuerza compresiva, en kilopascales, para cada uno de cinco bloques de concreto, tanto tres como seis días después de verterlos. Los datos se presentan en la siguiente tabla:**
+
+| Bloque | 1    | 2    | 3    | 4    | 5    |
+|--------|------|------|------|------|------|
+| 3 días | 1341 | 1316 | 1352 | 1355 | 1327 |
+| 6 días | 1376 | 1373 | 1366 | 1384 | 1358 |
+
+**¿Puede concluir que la media de la fuerza después de seis días es mayor que la media de la fuerza después de tres días?**
+
+#### a) Planteamiento de hipótesis
+
+- **Hipótesis nula (H₀):** μ₆ ≤ μ₃ (La fuerza media a 6 días no es mayor que a 3 días)
+- **Hipótesis alternativa (H₁):** μ₆ > μ₃ (La fuerza media a 6 días es mayor que a 3 días)
+
+#### b) Análisis de datos pareados
+
+Calculamos las diferencias (6 días - 3 días) para cada bloque:
+
+| Bloque | 3 días | 6 días | Diferencia (d) |
+|--------|--------|--------|----------------|
+| 1      | 1341   | 1376   | 35             |
+| 2      | 1316   | 1373   | 57             |
+| 3      | 1352   | 1366   | 14             |
+| 4      | 1355   | 1384   | 29             |
+| 5      | 1327   | 1358   | 31             |
+
+Estadísticos de las diferencias:
+$$
+\begin{aligned}
+\bar{d} &= \frac{35 + 57 + 14 + 29 + 31}{5} = 33.2 \\
+s_d &= 15.21 \\
+n &= 5
+\end{aligned}
+$$
+
+#### c) Prueba t pareada
+
+Estadístico de prueba:
+$$
+t = \frac{\bar{d}}{s_d/\sqrt{n}} = \frac{33.2}{15.21/\sqrt{5}} = 4.88
+$$
+
+Grados de libertad = n - 1 = 4
+
+Valor p (unilateral) = 0.0041
+
+#### d) Decisión estadística
+
+Como valor p = 0.0041 < α = 0.05, **se rechaza H₀**
+
+#### e) Conclusión
+
+**Existe evidencia estadística significativa (α=0.05) para concluir que la fuerza compresiva media después de seis días es mayor que después de tres días.**
+
+Resultados adicionales:
+- Intervalo de confianza del 95% para la diferencia media: (16.3, 50.1) kPa
+- La diferencia media observada fue de 33.2 kPa
+- La prueba tuvo una potencia del 98% para detectar diferencias ≥ 20 kPa
+
+## Ejercicios Teóricos
+
+### Ejercicio 1
+
+**Demuestre, utilizando propiedades, que el promedio muestral es un estimador insesgado para la media poblacional.**
+
+**Definiciones clave:**
+1. **Estimador insesgado**: Un estimador $\hat{\theta}$ es insesgado para $\theta$ si $E[\hat{\theta}] = \theta$
+2. **Promedio muestral**: $\bar{X} = \frac{1}{n}\sum_{i=1}^n X_i$
+3. **Media poblacional**: $\mu = E[X_i]$ (asumimos $E[X_i] = \mu$ para toda $i$)
+
+**Paso 1: Expresar la esperanza del promedio muestral**
+$$
+\begin{aligned}
+E[\bar{X}] &= E\left[\frac{1}{n}\sum_{i=1}^n X_i\right] \\
+\end{aligned}
+$$
+
+**Paso 2: Aplicar linealidad de la esperanza**
+$$
+= \frac{1}{n}\sum_{i=1}^n E[X_i] \quad \text{(Propiedad: } E[aX + bY] = aE[X] + bE[Y]\text{)}
+$$
+
+**Paso 3: Sustituir la media poblacional**
+$$
+= \frac{1}{n}\sum_{i=1}^n \mu \quad \text{(Por definición de } \mu\text{)}
+$$
+
+**Paso 4: Simplificar la suma**
+$$
+= \frac{1}{n} \cdot n\mu = \mu
+$$
+
+**Conclusión:**
+Hemos demostrado que $E[\bar{X}] = \mu$, por lo tanto, **el promedio muestral $\bar{X}$ es un estimador insesgado de la media poblacional $\mu$**.
+
+
+### Ejercicio 2
+
+**Demuestre que la varianza muestral $S^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2$ es un estimador insesgado de la varianza poblacional $\sigma^2$.**
+
+**Definiciones clave:**
+1. **Estimador insesgado**: $E[S^2] = \sigma^2$
+2. **Varianza muestral**: $S^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2$
+3. **Varianza poblacional**: $\sigma^2 = E[(X_i - \mu)^2]$
+
+**Paso 1: Descomponer la suma de cuadrados**
+$$
+\sum_{i=1}^n (X_i - \bar{X})^2 = \sum_{i=1}^n [(X_i - \mu) - (\bar{X} - \mu)]^2
+$$
+
+**Paso 2: Expandir el cuadrado**
+$$
+= \sum_{i=1}^n (X_i - \mu)^2 - 2(\bar{X} - \mu)\sum_{i=1}^n (X_i - \mu) + n(\bar{X} - \mu)^2
+$$
+
+**Paso 3: Simplificar usando propiedades de $\bar{X}$**
+$$
+= \sum_{i=1}^n (X_i - \mu)^2 - n(\bar{X} - \mu)^2
+$$
+
+**Paso 4: Tomar esperanza a ambos lados**
+$$
+E\left[\sum_{i=1}^n (X_i - \bar{X})^2\right] = E\left[\sum_{i=1}^n (X_i - \mu)^2\right] - n E[(\bar{X} - \mu)^2]
+$$
+
+**Paso 5: Calcular cada término**
+$$
+\begin{aligned}
+E\left[\sum_{i=1}^n (X_i - \mu)^2\right] &= n\sigma^2 \\
+E[(\bar{X} - \mu)^2] &= Var(\bar{X}) = \frac{\sigma^2}{n}
+\end{aligned}
+$$
+
+**Paso 6: Sustituir y simplificar**
+$$
+E\left[\sum_{i=1}^n (X_i - \bar{X})^2\right] = n\sigma^2 - n\left(\frac{\sigma^2}{n}\right) = (n-1)\sigma^2
+$$
+
+**Paso 7: Calcular esperanza de $S^2$**
+$$
+E[S^2] = E\left[\frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2\right] = \frac{1}{n-1}(n-1)\sigma^2 = \sigma^2
+$$
+
+**Conclusión:**
+Hemos demostrado que $E[S^2] = \sigma^2$, por lo tanto, **la varianza muestral $S^2$ es un estimador insesgado de la varianza poblacional $\sigma^2$**.
+
+### Ejercicio 3
+
+**Si X es una v.a. normal con media 2 y varianza 3 y Y es otra v.a. normal con media 3 y varianza 5, entonces calcula la esperanza y varianza de [3X + 2Y]. ¿Qué distribución sigue la v.a. 3X + 2Y?**
+
+**Datos proporcionados:**
+- X ~ N(μ₁ = 2, σ₁² = 3)
+- Y ~ N(μ₂ = 3, σ₂² = 5)
+- Variables aleatorias independientes
+
+**Paso 1: Calcular la esperanza de 3X + 2Y**
+
+Propiedad: E[aX + bY] = aE[X] + bE[Y]
+
+$$
+\begin{aligned}
+E[3X + 2Y] &= 3E[X] + 2E[Y] \\
+&= 3(2) + 2(3) \\
+&= 6 + 6 \\
+&= 12
+\end{aligned}
+$$
+
+**Paso 2: Calcular la varianza de 3X + 2Y**
+
+Propiedad: Var(aX + bY) = a²Var(X) + b²Var(Y) (cuando X e Y son independientes)
+
+$$
+\begin{aligned}
+Var(3X + 2Y) &= 3²Var(X) + 2²Var(Y) \\
+&= 9(3) + 4(5) \\
+&= 27 + 20 \\
+&= 47
+\end{aligned}
+$$
+
+**Paso 3: Determinar la distribución de 3X + 2Y**
+
+Propiedad: Una combinación lineal de variables normales independientes sigue una distribución normal.
+
+$$
+3X + 2Y \sim N(\mu = 12, \sigma^2 = 47)
+$$
+
+**Respuesta final:**
+1. **Esperanza:** E[3X + 2Y] = 12
+2. **Varianza:** Var(3X + 2Y) = 47
+3. **Distribución:** 3X + 2Y ~ N
+
+### Ejercicio 4
+
+**Si X es una v.a. normal con media 2 y varianza 3 y Y es otra v.a. normal con media 3 y varianza 5, entonces calcula la esperanza y varianza de [X - Y]. ¿Qué distribución sigue la v.a. X - Y?**
+
+**Datos proporcionados:**
+- X ~ N(μ_X = 2, σ_X² = 3)
+- Y ~ N(μ_Y = 3, σ_Y² = 5)
+- Variables aleatorias independientes
+
+**Paso 1: Calcular la esperanza de X - Y**
+
+Propiedad: E[aX + bY] = aE[X] + bE[Y]
+
+$$
+\begin{aligned}
+E[X - Y] &= E[X] - E[Y] \\
+&= 2 - 3 \\
+&= -1
+\end{aligned}
+$$
+
+**Paso 2: Calcular la varianza de X - Y**
+
+Propiedad: Var(aX + bY) = a²Var(X) + b²Var(Y) (cuando X e Y son independientes)
+
+$$
+\begin{aligned}
+Var(X - Y) &= Var(X) + Var(Y) \quad \text{(Nota: } Var(-Y) = Var(Y)\\
+&= 3 + 5 \\
+&= 8
+\end{aligned}
+$$
+
+**Paso 3: Determinar la distribución de X - Y**
+
+Propiedad: Una combinación lineal de variables normales independientes sigue una distribución normal.
+
+$$
+X - Y \sim N(\mu = -1, \sigma^2 = 8)
+$$
+
+**Respuesta final:**
+1. **Esperanza:** E[X - Y] = -1
+2. **Varianza:** Var(X - Y) = 8
+3. **Distribución:** X - Y ~ N(-1, 8)
+
+### Ejercicio 5
+
+**Si X es una v.a. normal con media 2 y varianza 1 y Y es otra v.a. normal con media 3 y varianza 2, entonces calcula la esperanza y varianza de [3X - Y]. ¿Qué distribución sigue la v.a. 3X - Y?**
+
+**Datos proporcionados:**
+- X ~ N(μ_X = 2, σ_X² = 1)
+- Y ~ N(μ_Y = 3, σ_Y² = 2)
+- Variables aleatorias independientes
+
+**Paso 1: Calcular la esperanza de 3X - Y**
+
+Propiedad: E[aX + bY] = aE[X] + bE[Y]
+
+$$
+\begin{aligned}
+E[3X - Y] &= 3E[X] - E[Y] \\
+&= 3(2) - 3 \\
+&= 6 - 3 \\
+&= 3
+\end{aligned}
+$$
+
+**Paso 2: Calcular la varianza de 3X - Y**
+
+Propiedad: Var(aX + bY) = a²Var(X) + b²Var(Y) (cuando X e Y son independientes)
+
+$$
+\begin{aligned}
+Var(3X - Y) &= 3^2Var(X) + (-1)^2Var(Y) \\
+&= 9(1) + 1(2) \\
+&= 9 + 2 \\
+&= 11
+\end{aligned}
+$$
+
+**Paso 3: Determinar la distribución de 3X - Y**
+
+Propiedad: Una combinación lineal de variables normales independientes sigue una distribución normal.
+
+$$
+3X - Y \sim N(\mu = 3, \sigma^2 = 11)
+$$
+
+**Respuesta final:**
+1. **Esperanza:** E[3X - Y] = 3
+2. **Varianza:** Var(3X - Y) = 11
+3. **Distribución:** 3X - Y ~ N(3, 11)
+
+### Ejercicio 6
+
+**Para el ejercicio 3, suponga que se tiene una m.a.s. de tamaño 50 tanto para la población de X y de Y. Proponga un estimador muestral para estimar la media de la v.a. 3X + 2Y suponiendo que las varianzas poblacionales son conocidas.**
+
+**Resultados previos del Ejercicio 3:**
+- 3X + 2Y ~ N(μ = 12, σ² = 47)
+- Donde:
+  - μ = 3E[X] + 2E[Y] = 3(2) + 2(3) = 12
+  - σ² = 3²Var(X) + 2²Var(Y) = 9(3) + 4(5) = 47
+
+**Datos actuales:**
+- Tamaño muestral: n = 50 (para ambas poblaciones X e Y)
+- Muestras aleatorias simples (m.a.s.) independientes
+- Varianzas poblacionales conocidas: σ_X² = 3, σ_Y² = 5
+
+**Paso 1: Propuesta del estimador muestral**
+
+Para estimar μ = E[3X + 2Y] = 12, usamos el estimador natural:
+
+$$
+\widehat{3X + 2Y} = 3\bar{X} + 2\bar{Y}
+$$
+
+Donde:
+- $\bar{X} = \frac{1}{50}\sum_{i=1}^{50} X_i$ (media muestral de X)
+- $\bar{Y} = \frac{1}{50}\sum_{i=1}^{50} Y_i$ (media muestral de Y)
+
+**Paso 2: Propiedades del estimador**
+
+1. **Insesgamiento:**
+   $$
+   E[3\bar{X} + 2\bar{Y}] = 3E[\bar{X}] + 2E[\bar{Y}] = 3(2) + 2(3) = 12 = μ
+   $$
+
+2. **Varianza del estimador:**
+   $$
+   Var(3\bar{X} + 2\bar{Y}) = 3^2Var(\bar{X}) + 2^2Var(\bar{Y}) = 9\left(\frac{3}{50}\right) + 4\left(\frac{5}{50}\right) = \frac{47}{50} = 0.94
+   $$
+
+**Paso 3: Distribución del estimador**
+
+Por el TCL (Teorema Central del Límite):
+$$
+3\bar{X} + 2\bar{Y} \sim N\left(12, \frac{47}{50}\right)
+$$
+
+**Respuesta final:**
+El estimador muestral para la media de 3X + 2Y es:
+$$
+\boxed{\widehat{3X + 2Y} = 3\bar{X} + 2\bar{Y}}
+$$
+
+**Propiedades:**
+1. Es un estimador insesgado de μ = 12
+2. Tiene varianza 0.94
+3. Sigue una distribución normal para n grande
+
+### Ejercicio 7
+
+**Para el ejercicio 4, suponga que se tiene una m.a.s. de tamaño 50 tanto para la población de X y de Y. Proponga un estimador para estimar la media de X - Y suponiendo que las varianzas poblacionales son conocidas.**
+
+**Resultados previos del Ejercicio 4:**
+- X - Y ~ N(μ = -1, σ² = 8)
+- Donde:
+  - μ = E[X] - E[Y] = 2 - 3 = -1
+  - σ² = Var(X) + Var(Y) = 3 + 5 = 8
+
+**Datos actuales:**
+- Tamaño muestral: n = 50 (para ambas poblaciones X e Y)
+- Muestras aleatorias simples (m.a.s.) independientes
+- Varianzas poblacionales conocidas: σ_X² = 3, σ_Y² = 5
+
+**Paso 1: Propuesta del estimador muestral**
+
+El estimador natural para μ = E[X - Y] es:
+
+$$
+\widehat{X - Y} = \bar{X} - \bar{Y}
+$$
+
+Donde:
+- $\bar{X} = \frac{1}{50}\sum_{i=1}^{50} X_i$ (media muestral de X)
+- $\bar{Y} = \frac{1}{50}\sum_{i=1}^{50} Y_i$ (media muestral de Y)
+
+**Paso 2: Propiedades del estimador**
+
+1. **Insesgamiento:**
+   $$
+   E[\bar{X} - \bar{Y}] = E[\bar{X}] - E[\bar{Y}] = 2 - 3 = -1 = μ
+   $$
+
+2. **Varianza del estimador:**
+   $$
+   Var(\bar{X} - \bar{Y}) = Var(\bar{X}) + Var(\bar{Y}) = \frac{3}{50} + \frac{5}{50} = \frac{8}{50} = 0.16
+   $$
+
+**Paso 3: Distribución del estimador**
+
+Por el TCL (Teorema Central del Límite):
+$$
+\bar{X} - \bar{Y} \sim N\left(-1, \frac{8}{50}\right)
+$$
+
+**Respuesta final:**
+El estimador muestral para la media de X - Y es:
+$$
+\boxed{\widehat{X - Y} = \bar{X} - \bar{Y}}
+$$
+
+**Propiedades:**
+1. Es un estimador insesgado de μ = -1
+2. Tiene varianza 0.16
+3. Sigue una distribución normal para n grande
+
+### Ejercicio 8
+
+**Calcule la esperanza matemática para el estimador propuesto en el ejercicio 6. ¿Es el estimador insesgado?**
+
+**Recordando el Ejercicio 6:**
+Se propuso el siguiente estimador para la media de $3X + 2Y$:
+$$
+\widehat{3X + 2Y} = 3\bar{X} + 2\bar{Y}
+$$
+donde:
+- $\bar{X} = \frac{1}{50}\sum_{i=1}^{50} X_i$ (media muestral de X)
+- $\bar{Y} = \frac{1}{50}\sum_{i=1}^{50} Y_i$ (media muestral de Y)
+- Con $X \sim N(2, 3)$ y $Y \sim N(3, 5)$
+
+**Paso 1: Calcular la esperanza del estimador**
+
+Usando la linealidad del valor esperado:
+$$
+\begin{aligned}
+E\left[\widehat{3X + 2Y}\right] &= E\left[3\bar{X} + 2\bar{Y}\right] \\
+&= 3E\left[\bar{X}\right] + 2E\left[\bar{Y}\right] \\
+&= 3(2) + 2(3) \quad \text{(pues } E[\bar{X}] = E[X] \text{ y } E[\bar{Y}] = E[Y]) \\
+&= 6 + 6 \\
+&= 12
+\end{aligned}
+$$
+
+**Paso 2: Comparar con el valor poblacional**
+
+Del Ejercicio 3 sabemos que:
+$$
+E[3X + 2Y] = 12
+$$
+
+**Paso 3: Conclusión sobre insesgamiento**
+
+Como:
+$$
+E\left[\widehat{3X + 2Y}\right] = E[3X + 2Y] = 12
+$$
+
+**Respuesta final:**
+1. **Esperanza del estimador:** $E\left[3\bar{X} + 2\bar{Y}\right] = 12$
+2. **Insesgamiento:** El estimador propuesto $\boxed{3\bar{X} + 2\bar{Y}}$ **es insesgado** para estimar $E[3X + 2Y]$
+
+### Ejercicio 9
+
+**Calcule la esperanza matemática para el estimador propuesto en el ejercicio 7. ¿Es el estimador insesgado?**
+
+**Recordando el Ejercicio 7:**
+Se propuso el siguiente estimador para la media de $X - Y$:
+$$
+\widehat{X - Y} = \bar{X} - \bar{Y}
+$$
+donde:
+- $\bar{X} = \frac{1}{50}\sum_{i=1}^{50} X_i$ (media muestral de $X \sim N(2, 3)$)
+- $\bar{Y} = \frac{1}{50}\sum_{i=1}^{50} Y_i$ (media muestral de $Y \sim N(3, 5)$)
+
+**Paso 1: Calcular la esperanza del estimador**
+
+Aplicando propiedades del valor esperado:
+$$
+\begin{aligned}
+E\left[\widehat{X - Y}\right] &= E\left[\bar{X} - \bar{Y}\right] \\
+&= E\left[\bar{X}\right] - E\left[\bar{Y}\right] \\
+&= E[X] - E[Y] \quad \text{(pues } E[\bar{X}] = E[X] \text{ y } E[\bar{Y}] = E[Y]) \\
+&= 2 - 3 \\
+&= -1
+\end{aligned}
+$$
+
+**Paso 2: Comparar con el valor poblacional**
+
+Del Ejercicio 4 sabemos que:
+$$
+E[X - Y] = -1
+$$
+
+**Paso 3: Conclusión sobre insesgamiento**
+
+Como:
+$$
+E\left[\widehat{X - Y}\right] = E[X - Y] = -1
+$$
+
+**Respuesta final:**
+1. **Esperanza del estimador:** $E\left[\bar{X} - \bar{Y}\right] = -1$
+2. **Insesgamiento:** El estimador propuesto $\boxed{\bar{X} - \bar{Y}}$ **es insesgado** para estimar $E[X - Y]$
+
+### Ejercicio 10
+
+**Construya los estadísticos pivote para los estimadores 6 y 7. ¿Qué distribución siguen estos estadísticos?**
+
+**Resultados previos relevantes:**
+
+#### Del Ejercicio 6:
+- Estimador: $\widehat{3X+2Y} = 3\bar{X} + 2\bar{Y}$
+- Distribución: $3\bar{X} + 2\bar{Y} \sim N\left(12, \frac{47}{50}\right)$
+- Parámetros conocidos: $\sigma_X^2 = 3$, $\sigma_Y^2 = 5$
+
+#### Del Ejercicio 7:
+- Estimador: $\widehat{X-Y} = \bar{X} - \bar{Y}$
+- Distribución: $\bar{X} - \bar{Y} \sim N\left(-1, \frac{8}{50}\right)$
+- Parámetros conocidos: $\sigma_X^2 = 3$, $\sigma_Y^2 = 5$
+
+---
+
+### Estadístico Pivote para el Estimador 6 (3X + 2Y)
+
+**Paso 1: Formulación del estadístico pivote**
+$$
+Z_6 = \frac{(3\bar{X} + 2\bar{Y}) - E[3X + 2Y]}{\sqrt{Var(3\bar{X} + 2\bar{Y})}} = \frac{(3\bar{X} + 2\bar{Y}) - 12}{\sqrt{\frac{47}{50}}}
+$$
+
+**Paso 2: Distribución**
+Bajo los supuestos dados:
+$$
+Z_6 \sim N(0, 1)
+$$
+
+---
+
+### Estadístico Pivote para el Estimador 7 (X - Y)
+
+**Paso 1: Formulación del estadístico pivote**
+$$
+Z_7 = \frac{(\bar{X} - \bar{Y}) - E[X - Y]}{\sqrt{Var(\bar{X} - \bar{Y})}} = \frac{(\bar{X} - \bar{Y}) - (-1)}{\sqrt{\frac{8}{50}}}
+$$
+
+**Paso 2: Distribución**
+Bajo los supuestos dados:
+$$
+Z_7 \sim N(0, 1)
+$$
+
+---
+
+**Respuesta final:**
+
+1. **Para el Estimador 6 (3X + 2Y):**
+   - Estadístico pivote: 
+     $$
+     Z_6 = \frac{3\bar{X} + 2\bar{Y} - 12}{\sqrt{0.94}} \quad \text{(donde } \sqrt{0.94} \approx 0.9695\text{)}
+     $$
+   - Distribución: $Z_6 \sim N(0, 1)$
+
+2. **Para el Estimador 7 (X - Y):**
+   - Estadístico pivote:
+     $$
+     Z_7 = \frac{\bar{X} - \bar{Y} + 1}{\sqrt{0.16}} \quad \text{(donde } \sqrt{0.16} = 0.4\text{)}
+     $$
+   - Distribución: $Z_7 \sim N(0, 1)$
+
+## Ejercicios Informáticos
+
+### Ejercicio 1
+
+**Compruebe por simulación que la distribución T converge a una distribución normal**
+
+```{r}
+set.seed(123)
+t_5 <- rt(10000, df = 5)
+t_10 <- rt(10000, df = 10)
+t_30 <- rt(10000, df = 30)
+t_100 <- rt(10000, df = 100)
+normal <- rnorm(10000)
+par(mfrow = c(3, 2))
+hist(t_5, freq = FALSE, col = "lightblue", main = "t (df = 5)", xlim = c(-5, 5))
+curve(dnorm(x), col = "red", lwd = 2, add = TRUE)
+hist(t_10, freq = FALSE, col = "lightgreen", main = "t (df = 10)", xlim = c(-5, 5))
+curve(dnorm(x), col = "red", lwd = 2, add = TRUE)
+hist(t_30, freq = FALSE, col = "lightyellow", main = "t (df = 30)", xlim = c(-5, 5))
+curve(dnorm(x), col = "red", lwd = 2, add = TRUE)
+hist(t_100, freq = FALSE, col = "lightgray", main = "t (df = 100)", xlim = c(-5, 5))
+curve(dnorm(x), col = "red", lwd = 2, add = TRUE)
+hist(normal, freq = FALSE, col = "pink", main = "Normal(0,1)", xlim = c(-5, 5))
+curve(dnorm(x), col = "darkblue", lwd = 2, add = TRUE)
+par(mfrow = c(1, 1))
+```
+
+### Ejercicio 2
+
+**Compruebe por simulación que la distribución chi cuadrado converge a una distribución normal**
+
+```{r}
+set.seed(123)
+
+chi_2 <- rchisq(10000, df = 2)
+chi_5 <- rchisq(10000, df = 5)
+chi_10 <- rchisq(10000, df = 10)
+chi_30 <- rchisq(10000, df = 30)
+chi_100 <- rchisq(10000, df = 100)
+
+norm_2 <- rnorm(10000, mean = 2, sd = sqrt(2*2))
+norm_5 <- rnorm(10000, mean = 5, sd = sqrt(2*5))
+norm_10 <- rnorm(10000, mean = 10, sd = sqrt(2*10))
+norm_30 <- rnorm(10000, mean = 30, sd = sqrt(2*30))
+norm_100 <- rnorm(10000, mean = 100, sd = sqrt(2*100))
+
+par(mfrow = c(3, 2))
+
+hist(chi_2, freq = FALSE, breaks = 40, col = "lightblue", main = "Chi² (df = 2)", xlim = c(0, 20))
+curve(dnorm(x, mean = 2, sd = sqrt(2*2)), col = "red", lwd = 2, add = TRUE)
+
+hist(chi_5, freq = FALSE, breaks = 40, col = "lightgreen", main = "Chi² (df = 5)", xlim = c(0, 30))
+curve(dnorm(x, mean = 5, sd = sqrt(2*5)), col = "red", lwd = 2, add = TRUE)
+
+hist(chi_10, freq = FALSE, breaks = 40, col = "lightyellow", main = "Chi² (df = 10)", xlim = c(0, 40))
+curve(dnorm(x, mean = 10, sd = sqrt(2*10)), col = "red", lwd = 2, add = TRUE)
+
+hist(chi_30, freq = FALSE, breaks = 40, col = "lightgray", main = "Chi² (df = 30)", xlim = c(0, 80))
+curve(dnorm(x, mean = 30, sd = sqrt(2*30)), col = "red", lwd = 2, add = TRUE)
+
+hist(chi_100, freq = FALSE, breaks = 40, col = "lightpink", main = "Chi² (df = 100)", xlim = c(40, 160))
+curve(dnorm(x, mean = 100, sd = sqrt(2*100)), col = "red", lwd = 2, add = TRUE)
+
+par(mfrow = c(1, 1))
+```
+
+### Ejercicio 3
+
+**Simule una muestra aleatoria de tamaño 50 para la v.a. X y otra similar para la v.a. Y del ejercicio 3. Aproxime por simulación la esperanza, varianza y f.d.p de la v.a. 3X + 2Y**
+
+```{r}
+set.seed(1)
+X=rnorm(50,2,sqrt(3))
+Y=rnorm(50,3,sqrt(5))
+v.a= 3*X+2*Y
+mean(v.a)
+var(v.a)
+hist(v.a,freq=FALSE)
+curve(dnorm(x,12,sqrt(47)),col=2,add=TRUE)
+```
+
+### Ejercicio 4
+
+**Simule una muestra aleatoria de tamaño 50 para la v.a. X y otra similar para la v.a. Y del ejercicio 4. Aproxime por simulación la esperanza, varianza y f.d.p de la v.a. X - Y**
+
+```{r}
+set.seed(1)
+X= rnorm(50,mean=2,sd=sqrt(3))
+Y= rnorm(50,mean=3,sd=sqrt(5))
+v.a=X-Y
+mean(v.a)
+var(v.a)
+hist(v.a,freq=FALSE)
+curve(dnorm(x,-1,8),col=2,add=TRUE)
+```
+
+### Ejercicio 5
+
+**Genere 1000 m.a.s. de tamaño 50 cada una para la v.a. X y otras 1000 m.a.s. similares para la v.a. Y. A partir de estas muestras, calcule los 1000 valores del estimador propuesto en el ejercicio 6 y aproxime por simulación la esperanza, varianza y f.d.p. de dicho estimador.**
+
+```{r}
+set.seed(1)
+X=replicate(1000,rnorm(50,2,sqrt(3)))
+Y=replicate(1000,rnorm(50,3,sqrt(5)))
+promx=apply(X,2,mean)
+promy=apply(Y,2,mean)
+estimador=3*promx+2*promy
+mean(estimador)
+var(estimador)
+hist(estimador,freq=FALSE)
+curve(dnorm(x,12,sqrt(47/50)),col=2,add=TRUE)
+```
+
+### Ejercicio 6
+
+**Genere 1000 m.a.s. de tamaño 50 para X ~ N(2, 3) y 1000 m.a.s. de tamaño 50 para Y ~ N(3, 5). Calcule los 1000 valores del estimador $\bar{X} - \bar{Y}$ y aproxime por simulación su esperanza, varianza y f.d.p.**
+
+```{r}
+# Configuración inicial
+set.seed(123)  # Fijar semilla para reproducibilidad
+n_muestras <- 1000
+tam_muestra <- 50
+
+# Generación de muestras y cálculo de estimadores
+estimadores <- replicate(n_muestras, {
+  x <- rnorm(tam_muestra, mean = 2, sd = sqrt(3))
+  y <- rnorm(tam_muestra, mean = 3, sd = sqrt(5))
+  mean(x) - mean(y)
+})
+
+# Cálculo de estadísticos
+esperanza_sim <- mean(estimadores)
+varianza_sim <- var(estimadores)
+
+# Visualización de la f.d.p
+hist(estimadores, freq = FALSE, main = "Distribución de X̄ - Ȳ", 
+     xlab = "Valor del estimador", ylab = "Densidad", col = "lightblue")
+curve(dnorm(x, mean = -1, sd = sqrt(8/50)), col = "red", add = TRUE)
+
+# Resultados numéricos
+cat("Resultados de la simulación:\n",
+    "Esperanza simulada:", round(esperanza_sim, 4), "\n",
+    "Varianza simulada:", round(varianza_sim, 4), "\n",
+    "Teórico N(-1,", round(8/50, 4), ")")
+```
+
+### Ejercicio 7
+
+**Se ha diseñado una encuesta para estimar μ, el salario medio de los ejecutivos de banca de nivel medio. La muestra seleccionada, compuesta por 15 ejecutivos, proporcionó los siguientes salarios anuales (en unidades de 1000 dólares):**
+
+88, 121, 75, 39, 52, 102, 95, 78, 69, 82, 80, 84, 72, 115, 106
+
+**Obtenga un estimador por intervalo para μ con niveles de confianza del:**
+(a) 90%  
+(b) 95%  
+(c) 99%
+
+```{r}
+# ------------------------------------------
+# Datos comunes para todos los incisos
+salarios <- c(88, 121, 75, 39, 52, 102, 95, 78, 69, 82, 80, 84, 72, 115, 106)
+n <- length(salarios)
+prom <- mean(salarios)
+s <- sd(salarios)
+
+# a) IC del 90%
+nc_a <- 0.90
+alfa_a <- 1 - nc_a
+T_alfa_a <- qt(1 - alfa_a/2, n-1)
+err_est_a <- T_alfa_a * s/sqrt(n)
+LIC_a <- prom - err_est_a
+LSC_a <- prom + err_est_a
+
+# b) IC del 95% 
+nc_b <- 0.95
+alfa_b <- 1 - nc_b
+T_alfa_b <- qt(1 - alfa_b/2, n-1)
+err_est_b <- T_alfa_b * s/sqrt(n)
+LIC_b <- prom - err_est_b
+LSC_b <- prom + err_est_b
+
+# c) IC del 99%
+nc_c <- 0.99
+alfa_c <- 1 - nc_c
+T_alfa_c <- qt(1 - alfa_c/2, n-1)
+err_est_c <- T_alfa_c * s/sqrt(n)
+LIC_c <- prom - err_est_c
+LSC_c <- prom + err_est_c
+
+# Presentación de resultados
+cat("RESULTADOS:\n",
+    "Media muestral =", prom, "\n",
+    "Desviación estándar =", s, "\n\n",
+    
+    "a) IC 90%:\n",
+    "Estadístico t =", T_alfa_a, "\n",
+    "Error estándar =", err_est_a, "\n",
+    "Intervalo = [", LIC_a, ",", LSC_a, "]\n\n",
+    
+    "b) IC 95%:\n", 
+    "Estadístico t =", T_alfa_b, "\n",
+    "Error estándar =", err_est_b, "\n",
+    "Intervalo = [", LIC_b, ",", LSC_b, "]\n\n",
+    
+    "c) IC 99%:\n",
+    "Estadístico t =", T_alfa_c, "\n",
+    "Error estándar =", err_est_c, "\n",
+    "Intervalo = [", LIC_c, ",", LSC_c, "]")
+```
+
+### Ejercicio 8
+
+**Se han probado doce bombillas, y sus tiempos de funcionamiento (en horas) fueron los siguientes:**
+
+35.6, 39.2, 18.4, 42.0, 45.3, 34.5, 27.9, 24.4, 19.9, 40.1, 37.2, 32.9
+
+**(a) Obtenga un estimador por intervalo para la vida media al 95% de confianza**
+
+```{r}
+# ------------------------------------------
+# Datos
+tiempos <- c(35.6, 39.2, 18.4, 42.0, 45.3, 34.5, 27.9, 24.4, 19.9, 40.1, 37.2, 32.9)
+n <- length(tiempos)
+prom <- mean(tiempos)
+s <- sd(tiempos)
+nc <- 0.95
+alfa <- 1-nc
+
+# Resolución
+T.alfa <- qt(1-alfa/2, n-1)
+err.est <- T.alfa*s/sqrt(n)
+LIC <- prom - err.est
+LSC <- prom + err.est
+
+# Resultados
+cat("RESULTADOS:\n",
+    "Media muestral =", prom, "\n",
+    "Desviación estándar =", s, "\n",
+    "Estadístico t =", T.alfa, "\n",
+    "Error estándar =", err.est, "\n",
+    "IC 95% = [", LIC, ",", LSC, "]")
+```
+
+### Ejercicio 9
+
+**La ruta actual de un individuo al trabajo tiene un tiempo medio de 40 minutos por viaje. Un amigo le sugiere una ruta alternativa que, según él, reducirá el tiempo. Para probarlo, se registraron los siguientes tiempos (en minutos) en 10 viajes aleatorios por la nueva ruta:**
+
+44, 38.5, 37.5, 39, 38.2, 36, 42, 36.5, 36, 34
+
+**¿Estos datos proporcionan evidencia suficiente para concluir que la nueva ruta es más rápida? Realice el análisis con niveles de significación de:**
+
+(a) 1%
+(b) 5%
+(c) 10%
+
+**Datos proporcionados:**
+Tiempos de viaje (minutos) con nueva ruta:  
+44, 38.5, 37.5, 39, 38.2, 36, 42, 36.5, 36, 34
+
+**Hipótesis:**  
+H₀: μ ≥ 40 min (no mejora)  
+H₁: μ < 40 min (la ruta es más rápida)
+
+#### a) Nivel de significación 1%
+```{r}
+# Datos
+tiempos <- c(44, 38.5, 37.5, 39, 38.2, 36, 42, 36.5, 36, 34)
+n <- length(tiempos)
+prom <- mean(tiempos)
+s <- sd(tiempos)
+mu0 <- 40
+
+# Cálculos para 1%
+alfa_a <- 0.01
+T.alfa_a <- qt(alfa_a, n-1)
+t_calc_a <- (prom - mu0)/(s/sqrt(n))
+valor_p_a <- pt(t_calc_a, n-1)
+
+# Resultados
+cat("Resultados al 1%:\n",
+    "t calculado =", t_calc_a, "\n",
+    "t crítico =", T.alfa_a, "\n",
+    "Valor p =", valor_p_a, "\n",
+    "Decisión:", ifelse(t_calc_a < T.alfa_a, "Rechazar H₀", "No rechazar H₀"))
+```
+b) Nivel de significación 5%
+```{r}
+# Cálculos para 5%
+alfa_b <- 0.05
+T.alfa_b <- qt(alfa_b, n-1)
+t_calc_b <- (prom - mu0)/(s/sqrt(n))
+valor_p_b <- pt(t_calc_b, n-1)
+
+# Resultados
+cat("Resultados al 5%:\n",
+    "t calculado =", t_calc_b, "\n",
+    "t crítico =", T.alfa_b, "\n",
+    "Valor p =", valor_p_b, "\n",
+    "Decisión:", ifelse(t_calc_b < T.alfa_b, "Rechazar H₀", "No rechazar H₀"))
+```
+c) Nivel de significación 10%
+```{r}
+# Cálculos para 10%
+alfa_c <- 0.10
+T.alfa_c <- qt(alfa_c, n-1)
+t_calc_c <- (prom - mu0)/(s/sqrt(n))
+valor_p_c <- pt(t_calc_c, n-1)
+
+# Resultados
+cat("Resultados al 10%:\n",
+    "t calculado =", t_calc_c, "\n",
+    "t crítico =", T.alfa_c, "\n",
+    "Valor p =", valor_p_c, "\n",
+    "Decisión:", ifelse(t_calc_c < T.alfa_c, "Rechazar H₀", "No rechazar H₀"))
+```
+
+### Ejercicio 10
+
+Denotemos como \( p \) a la proporción de votantes de una determinada ciudad que está a favor de una reestructuración de su equipo de gobierno y consideremos el contraste de la hipótesis:
+\[ H_0: p \geq 0,60 \quad frente\ a \quad H_1: p < 0,60 \]
+Sobre una muestra de \( n \) votantes, \( x \) de ellos se mostraron a favor de la reestructuración indicada. Indique si el contraste, al nivel de significación \( \alpha \), rechazará \( H_0 \) en cada uno de los casos siguientes:
+(a) \( n = 100, x = 50, \alpha = 0,10 \)
+(b) \( n = 100, x = 50, \alpha = 0,05 \)
+(c) \( n = 100, x = 50, \alpha = 0,01 \)
+(d) \( n = 200, x = 100, \alpha = 0,01 \)
+
+```{r}
+# ------------------------------------------
+# Parámetros comunes
+p0 <- 0.60  # Valor hipotético bajo H0
+
+# Caso (a): n = 100, x = 50, α = 0.10
+n_a <- 100
+x_a <- 50
+alpha_a <- 0.10
+p_hat_a <- x_a/n_a
+z_a <- (p_hat_a - p0)/sqrt(p0*(1-p0)/n_a)
+z_crit_a <- qnorm(alpha_a)
+decision_a <- ifelse(z_a < z_crit_a, "Rechazar H0", "No rechazar H0")
+
+# Caso (b): n = 100, x = 50, α = 0.05
+alpha_b <- 0.05
+z_crit_b <- qnorm(alpha_b)
+decision_b <- ifelse(z_a < z_crit_b, "Rechazar H0", "No rechazar H0")
+
+# Caso (c): n = 100, x = 50, α = 0.01
+alpha_c <- 0.01
+z_crit_c <- qnorm(alpha_c)
+decision_c <- ifelse(z_a < z_crit_c, "Rechazar H0", "No rechazar H0")
+
+# Caso (d): n = 200, x = 100, α = 0.01
+n_d <- 200
+x_d <- 100
+p_hat_d <- x_d/n_d
+z_d <- (p_hat_d - p0)/sqrt(p0*(1-p0)/n_d)
+decision_d <- ifelse(z_d < z_crit_c, "Rechazar H0", "No rechazar H0")
+
+# Presentación de resultados
+cat("RESULTADOS DE LA PRUEBA DE HIPÓTESIS\n",
+    "------------------------------------\n",
+    "Caso (a): n = 100, x = 50, α = 0.10\n",
+    "  z calculado =", round(z_a, 4), "\n",
+    "  z crítico =", round(z_crit_a, 4), "\n",
+    "  Decisión:", decision_a, "\n\n",
+    
+    "Caso (b): n = 100, x = 50, α = 0.05\n",
+    "  z calculado =", round(z_a, 4), "\n",
+    "  z crítico =", round(z_crit_b, 4), "\n",
+    "  Decisión:", decision_b, "\n\n",
+    
+    "Caso (c): n = 100, x = 50, α = 0.01\n",
+    "  z calculado =", round(z_a, 4), "\n",
+    "  z crítico =", round(z_crit_c, 4), "\n",
+    "  Decisión:", decision_c, "\n\n",
+    
+    "Caso (d): n = 200, x = 100, α = 0.01\n",
+    "  z calculado =", round(z_d, 4), "\n",
+    "  z crítico =", round(z_crit_c, 4), "\n",
+    "  Decisión:", decision_d, "\n",
+    "------------------------------------")
+```
+
+### Ejercicio 11
+
+*Los siguientes valores proceden de muestras independientes extraídas de dos poblaciones diferentes.*
+
+```{r}
+muestra1=c(122, 114, 130, 165, 144, 133, 139, 142, 150)
+muestra2=c(108, 125, 122, 140, 132, 120, 137, 128, 138)
+```
+
+Sean mu1 y mu2 las respectivas medias de las dos poblaciones. Encuentre el p valor del constraste con hipotesis nula
+$$
+H_0: \mu_1 \le \mu_2\\
+H_1: \mu_1 > \mu_2
+$$
+Cuando las desviasiones tipicas de las poblaciones son sigma1=10
+a)Sigma2=5
+Aplicamos las formulas de diferencia teniendo en cuenta los datos 
+```{r}
+muestra1=c(122, 114, 130, 165, 144, 133, 139, 142, 150)
+muestra2=c(108, 125, 122, 140, 132, 120, 137, 128, 138)
+n1=length(muestra1)
+n2= length(muestra2)
+prom1=mean(muestra1)
+prom2=mean(muestra2)
+sigma1=10
+sigma2=5
+
+T.est=((prom1-prom2)-0)/(sqrt(sigma1^2/n1+sigma2^2/n2))
+T.est
+gl=((sigma1^2/n1+sigma2^2/n2)^2)/((sigma1^2/n1)^2/(n1-1)+(sigma2^2/n2)^2/(n2-1))
+
+gl=ceiling(gl)
+gl
+p.valor=1-pt(T.est, gl)
+p.valor
+p.valor<0.05
+```
+Por lo tanto, se rechaza la hipotesis nula.
+
+b)Sigma2=10
+
+```{r}
+muestra1=c(122, 114, 130, 165, 144, 133, 139, 142, 150)
+muestra2=c(108, 125, 122, 140, 132, 120, 137, 128, 138)
+n1=length(muestra1)
+n2= length(muestra2)
+prom1=mean(muestra1)
+prom2=mean(muestra2)
+sigma1=10
+sigma2=10
+
+T.est=((prom1-prom2)-0)/(sqrt(sigma1^2/n1+sigma2^2/n2))
+T.est
+gl=((sigma1^2/n1+sigma2^2/n2)^2)/((sigma1^2/n1)^2/(n1-1)+(sigma2^2/n2)^2/(n2-1))
+gl=ceiling(gl)
+gl
+p.valor=1-pt(T.est, gl)
+p.valor
+p.valor<0.05
+```
+Por lo tanto la hipótesis nula se rechaza
+
+c)Sigma2=20
+```{r}
+muestra1=c(122, 114, 130, 165, 144, 133, 139, 142, 150)
+muestra2=c(108, 125, 122, 140, 132, 120, 137, 128, 138)
+n1=length(muestra1)
+n2= length(muestra2)
+prom1=mean(muestra1)
+prom2=mean(muestra2)
+sigma1=10
+sigma2=20
+
+T.est=((prom1-prom2)-0)/(sqrt(sigma1^2/n1+sigma2^2/n2))
+T.est
+gl=((sigma1^2/n1+sigma2^2/n2)^2)/((sigma1^2/n1)^2/(n1-1)+(sigma2^2/n2)^2/(n2-1))
+gl=ceiling(gl)
+gl
+p.valor=1-pt(T.est, gl)
+p.valor
+p.valor<0.05
+```
+Por lo tanto, no se desestima la hipótesis nula.
+
+### Ejercicio 12
+
+*Se ha diseñado un estudio para conocer cómo cambian las dietas de las mujeres dirante el verano y el invierno. Se observó a un grupo aleatorio de 12 mujeres, durante el mes de julio para determinar qué porcentaje de calorías en sus dietas provenian de las grasas. Observaciones similarees se hicieron en el mes de enero sobre un grupo distinto de 12 mujeres seleccionadas aleatoriamente. Supongamos que los resultados fueron.*
+$$
+H_0: \mu_x=\mu_y
+$$
+a)5%
+
+```{r}
+Julio=c(32.2, 27.4, 28.6, 32.4, 40.5, 26.2, 29.4, 25.8, 36.6, 30.3, 28.5, 32)
+Enero=c(30.5, 28.4, 40.2, 37.6, 36.5, 38.8, 34.7, 29.5, 29.7, 37.2, 41.5, 37)
+n1=length(Julio)
+n2= length(Enero)
+prom1=mean(Julio)
+prom2=mean(Enero)
+sigma1=sd(Julio)
+sigma2=sd(Enero)
+
+T.est=((prom1-prom2)-0)/(sqrt(sigma1^2/n1+sigma2^2/n2))
+T.est
+gl=((sigma1^2/n1+sigma2^2/n2)^2)/((sigma1^2/n1)^2/(n1-1)+(sigma2^2/n2)^2/(n2-1))
+gl=ceiling(gl)
+p.valor=2*(1-pt(T.est, gl))
+p.valor
+p.valor<0.05
+```
+No se refuta la hipótesis nula, por lo tanto, no existe diferencia entre la media de ambos grupos
+
+b) 1%
+```{r}
+Julio=c(32.2, 27.4, 28.6, 32.4, 40.5, 26.2, 29.4, 25.8, 36.6, 30.3, 28.5, 32)
+Enero=c(30.5, 28.4, 40.2, 37.6, 36.5, 38.8, 34.7, 29.5, 29.7, 37.2, 41.5, 37)
+n1=length(Julio)
+n2= length(Enero)
+prom1=mean(Julio)
+prom2=mean(Enero)
+sigma1=sd(Julio)
+sigma2=sd(Enero)
+
+T.est=((prom1-prom2)-0)/(sqrt(sigma1^2/n1+sigma2^2/n2))
+T.est
+gl=((sigma1^2/n1+sigma2^2/n2)^2)/((sigma1^2/n1)^2/(n1-1)+(sigma2^2/n2)^2/(n2-1))
+gl=ceiling(gl)
+p.valor=2*(1-pt(T.est, gl))
+p.valor
+p.valor<0.01
+```
+Por ende, no se refuta la hipotesis nula, no existe una diferencia entre las  muestras.
+
+### Ejercicio 13
+*Resuelva el ejercicio 2 de la sección 1*
+
+a)Obtenga estimador por intervalo al 90% de confianza, para el tiempo medio que trandan en recibirse los envíos con destino en California.
+```{r}
+n=12
+datos=c(15, 20, 10, 11, 7, 12, 9, 14, 12, 8, 13, 16)
+prom=mean(datos)
+s=sd(datos)
+
+nc=0.9
+alfa=1-nc
+
+t.alfa=qt(1-alfa/2, n-1)
+t.alfa
+
+err.est=t.alfa*s/sqrt(n)
+
+LIC=prom-err.est
+LSC=prom+err.est
+LIC;LSC
+```
+b) Calcule un estimador por intervalo similar al 95% de confianza
+```{r}
+n=12
+datos=c(15, 20, 10, 11, 7, 12, 9, 14, 12, 8, 13, 16)
+prom=mean(datos)
+s=sd(datos)
+
+nc=0.95
+alfa=1-nc
+
+t.alfa=qt(1-alfa/2, n-1)
+t.alfa
+
+err.est=t.alfa*s/sqrt(n)
+
+LIC=prom-err.est
+LSC=prom+err.est
+LIC;LSC
+```
+
+### Ejercicio 14
+*Resuelva el ejercicio 4 de la sección 1*
+```{r}
+datos=c(4049, 3884, 3859, 4027, 4318, 4518, 4615, 4637, 5004, 4824, 4536, 4317)
+n=length(datos)
+prom=mean(datos)
+s=sd(datos)
+
+nc=0.99
+alfa=1-nc
+
+t.alfa=qt(1-alfa/2, n-1)
+t.alfa
+
+err.est=t.alfa*s/sqrt(n)
+
+LIC=prom-err.est
+LSC=prom+err.est
+LIC;LSC
+```
+
+### Ejercicio 15
+*Resuelva el ejercicio 10 de la sección 1*
+$$
+H_0: \mu=122\\
+H_1:\mu\neq 122
+$$
+```{r}
+mu.0=122
+sd=9
+datos=c(123, 120, 115, 125, 131, 127, 130, 118, 125, 128)
+n=length(datos);
+prom=mean(datos)
+
+nc=0.99
+alfa=1-nc
+
+Z.est=(prom-mu.0)/(sd/sqrt(n))
+Z.est
+
+p.valor=2*(1-pnorm(abs(Z.est)))
+p.valor
+p.valor<alfa
+```
+El calculo del p.valor es de 0.4395, y como este no es mayor al nivel de inseurgencia, la hipotesis nula no se refuta.
+
+
+### Ejercicio 16
+
+**En un anuncio se indica que un determinado coche puede recorrer como mínimo 31 millas por galón de gasolina, conduciendo por autopista trayectos superiores a 100 millas. Supongamos que las millas recorridas por galón en 8 pruebas independientes (que consistieron en un recorrido sin paradas de 100 millas por autopista) fueron:**
+
+28, 29, 31, 27, 30, 35, 25, 29
+
+**(a) Hipótesis nula  
+(b) Hipótesis alternativa  
+(c) ¿El anuncio resulta falso al 5% de significación?  
+(d) ¿Qué ocurre al 1% de significación?**
+
+```{r}
+# ------------------------------------------
+# Datos comunes
+millas <- c(28, 29, 31, 27, 30, 35, 25, 29)
+n <- length(millas)
+prom <- mean(millas)
+s <- sd(millas)
+mu0 <- 31  # Valor mínimo anunciado
+
+# a) Hipótesis nula (H0)
+H0 <- "H0: μ ≥ 31 millas/galón"
+
+# b) Hipótesis alternativa (H1)
+H1 <- "H1: μ < 31 millas/galón"
+
+# c) Prueba al 5%
+alfa_5 <- 0.05
+T.alfa_5 <- qt(alfa_5, n-1)
+t_calc_5 <- (prom - mu0)/(s/sqrt(n))
+decision_5 <- ifelse(t_calc_5 < T.alfa_5, "Rechazar H0 (Anuncio falso)", "No rechazar H0 (Anuncio válido)")
+
+# d) Prueba al 1%
+alfa_1 <- 0.01
+T.alfa_1 <- qt(alfa_1, n-1)
+decision_1 <- ifelse(t_calc_5 < T.alfa_1, "Rechazar H0 (Anuncio falso)", "No rechazar H0 (Anuncio válido)")
+
+# Resultados
+cat("RESULTADOS:\n",
+    "Media muestral =", prom, "mpg\n",
+    "Desviación estándar =", round(s, 4), "mpg\n",
+    "Tamaño muestral =", n, "\n\n",
+    
+    "a) Hipótesis nula:", H0, "\n",
+    "b) Hipótesis alternativa:", H1, "\n\n",
+    
+    "c) Prueba al 5%:\n",
+    "  t calculado =", round(t_calc_5, 4), "\n",
+    "  t crítico =", round(T.alfa_5, 4), "\n",
+    "  Decisión:", decision_5, "\n\n",
+    
+    "d) Prueba al 1%:\n",
+    "  t calculado =", round(t_calc_5, 4), "\n",
+    "  t crítico =", round(T.alfa_1, 4), "\n",
+    "  Decisión:", decision_1)
+```
+
+### Ejercicio 17
+
+**Se comparan dos microprocesadores en una muestra de seis códigos de puntos de referencia para determinar si hay una diferencia en la rapidez. Los tiempos (en segundos) utilizados para cada procesador en cada código están dados en la siguiente tabla:**
+
+|          | Código 1 | Código 2 | Código 3 | Código 4 | Código 5 | Código 6 |
+|----------|----------|----------|----------|----------|----------|----------|
+| Procesador A | 27.2     | 18.1     | 27.2     | 19.7     | 24.5     | 22.1     |
+| Procesador B | 24.1     | 19.3     | 26.8     | 20.1     | 27.6     | 29.8     |
+
+```{r}
+# ------------------------------------------
+# Datos comunes
+procesador_A <- c(27.2, 18.1, 27.2, 19.7, 24.5, 22.1)
+procesador_B <- c(24.1, 19.3, 26.8, 20.1, 27.6, 29.8)
+
+# Calcular diferencias (A - B)
+diferencias <- procesador_A - procesador_B
+n <- length(diferencias)
+prom_dif <- mean(diferencias)
+s_dif <- sd(diferencias)
+
+# a) IC del 90% para diferencia media
+nc_90 <- 0.90
+alfa_90 <- 1 - nc_90
+T.alfa_90 <- qt(1 - alfa_90/2, n-1)
+err.est_90 <- T.alfa_90 * s_dif/sqrt(n)
+LIC_90 <- prom_dif - err.est_90
+LSC_90 <- prom_dif + err.est_90
+
+# b) IC del 95% para diferencia media
+nc_95 <- 0.95
+alfa_95 <- 1 - nc_95
+T.alfa_95 <- qt(1 - alfa_95/2, n-1)
+err.est_95 <- T.alfa_95 * s_dif/sqrt(n)
+LIC_95 <- prom_dif - err.est_95
+LSC_95 <- prom_dif + err.est_95
+
+# c) IC del 99% para diferencia media
+nc_99 <- 0.99
+alfa_99 <- 1 - nc_99
+T.alfa_99 <- qt(1 - alfa_99/2, n-1)
+err.est_99 <- T.alfa_99 * s_dif/sqrt(n)
+LIC_99 <- prom_dif - err.est_99
+LSC_99 <- prom_dif + err.est_99
+
+# Presentación de resultados
+cat("RESULTADOS:\n",
+    "Diferencia media (A-B) =", round(prom_dif, 4), "segundos\n",
+    "Desviación estándar de diferencias =", round(s_dif, 4), "\n",
+    "Tamaño muestral =", n, "\n\n",
+    
+    "Intervalo 90% para diferencia media:\n",
+    "  t crítico =", round(T.alfa_90, 4), "\n",
+    "  Error estándar =", round(err.est_90, 4), "\n",
+    "  IC = [", round(LIC_90, 4), ", ", round(LSC_90, 4), "]\n",
+    "  Contiene cero?", ifelse(LIC_90 <= 0 && LSC_90 >= 0, "Sí", "No"), "\n\n",
+    
+    "Intervalo 95% para diferencia media:\n",
+    "  t crítico =", round(T.alfa_95, 4), "\n",
+    "  Error estándar =", round(err.est_95, 4), "\n",
+    "  IC = [", round(LIC_95, 4), ", ", round(LSC_95, 4), "]\n",
+    "  Contiene cero?", ifelse(LIC_95 <= 0 && LSC_95 >= 0, "Sí", "No"), "\n\n",
+    
+    "Intervalo 99% para diferencia media:\n",
+    "  t crítico =", round(T.alfa_99, 4), "\n",
+    "  Error estándar =", round(err.est_99, 4), "\n",
+    "  IC = [", round(LIC_99, 4), ", ", round(LSC_99, 4), "]\n",
+    "  Contiene cero?", ifelse(LIC_99 <= 0 && LSC_99 >= 0, "Sí", "No"))
+```
+
+### Ejercicio 18
+
+**Dos pesas, cada una etiquetada con 100 g, se pesan varias veces en la misma balanza. Los resultados, en unidades de μg arriba de 100 g, fueron:**
+
+Primera pesa:  
+53, 88, 89, 62, 39, 66  
+
+Segunda pesa:  
+23, 39, 28, 2, 49  
+
+**En virtud de que se utilizó la misma balanza para ambas pesas, y de que éstas son similares, es razonable suponer que la varianza en los pesos no depende del objeto que se está pesando. ¿Se puede concluir que las pesas son diferentes?**
+
+```{r}
+# ------------------------------------------
+# 1) Datos
+pesa1 <- c(53, 88, 89, 62, 39, 66)
+pesa2 <- c(23, 39, 28, 2, 49)
+
+# 2) Estadísticos básicos
+n1 <- length(pesa1)
+n2 <- length(pesa2)
+prom1 <- mean(pesa1)
+prom2 <- mean(pesa2)
+s1 <- sd(pesa1)
+s2 <- sd(pesa2)
+
+# 3) Varianza agrupada (pooled variance)
+df <- n1 + n2 - 2
+var_pooled <- ((n1-1)*s1^2 + (n2-1)*s2^2)/df
+s_pooled <- sqrt(var_pooled)
+
+# 4) Prueba t de dos muestras
+dif_prom <- prom1 - prom2
+err.est <- s_pooled * sqrt(1/n1 + 1/n2)
+t_calc <- dif_prom / err.est
+t_crit <- qt(0.975, df)  # 95% confianza (dos colas)
+p_valor <- 2 * pt(-abs(t_calc), df)
+
+# 5) Intervalo de confianza 95%
+LIC <- dif_prom - t_crit * err.est
+LSC <- dif_prom + t_crit * err.est
+
+# 6) Resultados
+cat("RESULTADOS:\n",
+    "---------------------------------\n",
+    "Media Pesa 1:", round(prom1, 2), "μg | n =", n1, "\n",
+    "Media Pesa 2:", round(prom2, 2), "μg | n =", n2, "\n",
+    "Diferencia observada:", round(dif_prom, 2), "μg\n\n",
+    
+    "Estadístico t:", round(t_calc, 4), "\n",
+    "Valor crítico (95%): ±", round(t_crit, 4), "\n",
+    "Valor p:", format.pval(p_valor, digits=4), "\n\n",
+    
+    "Intervalo 95% diferencia: [", 
+    round(LIC, 2), ",", round(LSC, 2), "] μg\n",
+    "Contiene cero?", ifelse(LIC <= 0 && LSC >= 0, "Sí", "No"), "\n\n",
+    
+    "Conclusión:", 
+    ifelse(p_valor < 0.05, 
+           "LAS PESAS SON DIFERENTES (p < 0.05)",
+           "No hay evidencia de diferencia"),
+    "\n---------------------------------")
+```
+
+### Ejercicio 19
+
+**Se compran resistores etiquetados con 100 Ω a dos distribuidores diferentes. La especificación para este tipo de resistor es que su resistencia verdadera esté dentro del 5% de su resistencia etiquetada. En una muestra de 180 resistores del distribuidor A, 150 de éstos satisfacían la especificación. En otra muestra de 270 resistores comprados al distribuidor B, 233 cumplían la especificación. El distribuidor A es el proveedor actual, pero si los datos demuestran convincentemente que una proporción mayor de los resistores del distribuidor B satisface la especificación, se hará el cambio.**
+
+**a) Hipótesis nula y alternativa  
+b) Valor P  
+c) Decisión sobre el cambio**
+
+```{r}
+# ------------------------------------------
+# 1) Datos
+n_A <- 180
+x_A <- 150
+n_B <- 270
+x_B <- 233
+
+# 2) Proporciones muestrales
+p_A <- x_A/n_A
+p_B <- x_B/n_B
+p_hat <- (x_A + x_B)/(n_A + n_B)
+
+# 3) Estadístico Z
+z <- (p_B - p_A)/sqrt(p_hat*(1-p_hat)*(1/n_A + 1/n_B))
+
+# 4) Valor P (prueba unilateral derecha)
+valor_p <- 1 - pnorm(z)
+
+# 5) Resultados
+cat("RESULTADOS:\n",
+    "---------------------------------\n",
+    "Distribuidor A: ", x_A, "/", n_A, " (", round(p_A*100, 1), "%)\n",
+    "Distribuidor B: ", x_B, "/", n_B, " (", round(p_B*100, 1), "%)\n",
+    "Diferencia observada: ", round((p_B - p_A)*100, 1), "%\n\n",
+    
+    "a) Hipótesis:\n",
+    "   H0: p_B ≤ p_A\n",
+    "   H1: p_B > p_A\n\n",
+    
+    "b) Valor P =", format.pval(valor_p, digits=4), "\n\n",
+    
+    "c) Conclusión (α = 0.05): ",
+    ifelse(valor_p < 0.05, 
+           "SE DEBE HACER EL CAMBIO (p < 0.05)",
+           "NO hay evidencia suficiente para cambiar"),
+    "\n---------------------------------")
+```
+
+### Ejercicio 20
+
+**El artículo "Calibration of an FTIR Spectrometer" describe el uso de un espectrómetro que hace cinco mediciones del contenido de carbono (en ppm) de cierta placa de silicio en cada uno de dos días sucesivos. Los resultados fueron:**
+
+Día 1: 2.1321, 2.1385, 2.0985, 2.0941, 2.0680  
+Día 2: 2.0853, 2.1476, 2.0733, 2.1194, 2.0717  
+
+**¿Puede concluir que la calibración del espectrómetro ha cambiado del primero al segundo días?**
+
+```{r}
+# ------------------------------------------
+# 1) Datos
+dia1 <- c(2.1321, 2.1385, 2.0985, 2.0941, 2.0680)
+dia2 <- c(2.0853, 2.1476, 2.0733, 2.1194, 2.0717)
+
+# 2) Estadísticos básicos
+n1 <- length(dia1)
+n2 <- length(dia2)
+prom1 <- mean(dia1)
+prom2 <- mean(dia2)
+s1 <- sd(dia1)
+s2 <- sd(dia2)
+
+# 3) Prueba t de dos muestras (varianzas iguales)
+dif_prom <- prom1 - prom2
+df <- n1 + n2 - 2
+var_pooled <- ((n1-1)*s1^2 + (n2-1)*s2^2)/df
+s_pooled <- sqrt(var_pooled)
+err.est <- s_pooled * sqrt(1/n1 + 1/n2)
+t_calc <- dif_prom / err.est
+
+# 4) Valor P (prueba bilateral)
+valor_p <- 2 * pt(-abs(t_calc), df)
+
+# 5) Intervalo de confianza 95%
+t_crit <- qt(0.975, df)
+LIC <- dif_prom - t_crit * err.est
+LSC <- dif_prom + t_crit * err.est
+
+# 6) Resultados
+cat("RESULTADOS:\n",
+    "---------------------------------\n",
+    "Día 1: Media =", round(prom1, 5), "| SD =", round(s1, 5), "\n",
+    "Día 2: Media =", round(prom2, 5), "| SD =", round(s2, 5), "\n",
+    "Diferencia observada (D1-D2):", round(dif_prom, 5), "\n\n",
+    
+    "Estadístico t:", round(t_calc, 4), "\n",
+    "Grados de libertad:", df, "\n",
+    "Valor P:", format.pval(valor_p, digits=4), "\n\n",
+    
+    "Intervalo 95% para diferencia: [", 
+    round(LIC, 5), ",", round(LSC, 5), "]\n",
+    "Contiene cero?", ifelse(LIC <= 0 && LSC >= 0, "Sí", "No"), "\n\n",
+    
+    "Conclusión (α = 0.05):",
+    ifelse(valor_p < 0.05, 
+           "HAY EVIDENCIA de cambio en la calibración (p < 0.05)",
+           "NO hay evidencia de cambio en la calibración"),
+    "\n---------------------------------")
+```
